@@ -45,7 +45,7 @@ export function duel(scene, cam, X, { hote, section, nav, jauge, noms, calme = f
   // le pied des lettres juste derrière le haut du bracelet : on les lit, et la montre reste devant. Un nom court ne doit pas écraser un nom long
   function compose() {
     if (!C[0].M || debout()) return; const v = C[0].V, v0 = { lis: k => v.plan0(k) }, D = cadre(v0), a = Math.tan(v0.lis('angle') * Math.PI / 360), l = D / a + v0.lis('av'), s = (l + FOND) / l, dy = v0.lis('dy') * D, X0 = Math.abs(v0.lis('dx')) * D * cam.aspect;
-    const noms = C.map(c => [...c.M.fiche.nom.toLocaleUpperCase('fr')]), Q = enseignes[0].x; Q.font = '100px "Six Caps", "Familjen Grotesk", sans-serif'; const cap = Q.measureText('H').actualBoundingBoxAscent || 90, W = noms.map(T => T.map(c => Q.measureText(c).width / cap + .045)), large = W.map(w => w.reduce((p, q) => p + q, 0));
+    const noms = C.map(c => [...(c.M.fiche.geant ?? c.M.fiche.nom).toLocaleUpperCase('fr')]), Q = enseignes[0].x; Q.font = '100px "Six Caps", "Familjen Grotesk", sans-serif'; const cap = Q.measureText('H').actualBoundingBoxAscent || 90, W = noms.map(T => T.map(c => Q.measureText(c).width / cap + .045)), large = W.map(w => w.reduce((p, q) => p + q, 0));
     const pied = (2.86 + dy) * s, tient = large.map(w => 2 * Math.min(X0 * .95, D * cam.aspect - X0 - .2) * s / w), hauts = tient.map(h => Math.min((D * .965) * s - pied, h, Math.min(...tient) * 1.4));
     enseignes.forEach((n, j) => {
       const haut = hauts[j], lt = haut * large[j] + .8, H = haut + .8, px = 100, k = Math.min(2048, Math.ceil(lt * px)) / lt, x = n.x; n.toile.width = Math.round(lt * k); n.toile.height = Math.ceil(H * k); x.fillStyle = '#000'; x.fillRect(0, 0, n.toile.width, n.toile.height); x.fillStyle = '#fff'; x.font = `${100 * haut * k / cap}px "Six Caps", "Familjen Grotesk", sans-serif`; x.textBaseline = 'alphabetic';
@@ -90,7 +90,7 @@ export function duel(scene, cam, X, { hote, section, nav, jauge, noms, calme = f
     /* ----- choisir ----- */
     ouvre(i, clavier) {
       const autres = cages.filter(c => c.M && c.i !== i); if (autres.length < 2) return autres[0] && quand.choisi(autres[0].i, clavier);
-      liste.replaceChildren(...autres.map(c => { const m = c.fiche.mouvement, b = el('button', { type: 'button' }, el('span', { className: 'nom', textContent: c.fiche.nom }), el('span', { className: 'detail', textContent: m.quartz ? 'Quartz' : m.automatique ? 'Automatique' : 'Mécanique' })); b.addEventListener('click', ev => quand.choisi(c.i, !ev.detail)); return el('li', {}, b); }));
+      liste.replaceChildren(...autres.map(c => { const m = c.fiche.mouvement, b = el('button', { type: 'button' }, el('span', { className: 'nom', textContent: c.fiche.geant ?? c.fiche.nom }), el('span', { className: 'detail', textContent: m.quartz ? 'Quartz' : m.automatique ? 'Automatique' : 'Mécanique' })); b.addEventListener('click', ev => quand.choisi(c.i, !ev.detail)); return el('li', {}, b); }));
       ouvert = true; defi.classList.add('vue'); defi.inert = false; quand.ouvre(); if (clavier) liste.querySelector('button').focus({ preventScroll: true });
     },
     ferme(clavier = false) { if (!ouvert) return; ouvert = false; defi.classList.remove('vue'); defi.inert = true; quand.ferme(clavier); },

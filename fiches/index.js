@@ -22,4 +22,5 @@ import seiko from './seiko-7025-8100.js';
 import westwood from './vivienne-westwood-camberwell.js';
 import aura from './piaget-aura.js';
 import graff from './graff-hallucination.js';
-export default [santos, seiko, westwood, aura, graff, submariner, speedmaster, royalOak, nautilus];
+import tissot from './tissot-pr-100-chronographe.js';
+export default [santos, seiko, westwood, aura, graff, tissot, submariner, speedmaster, royalOak, nautilus];

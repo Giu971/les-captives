@@ -17,7 +17,8 @@ function contour({ flanc, bout, corne, gorge }) {
   const tout = [...q, ...r.map(([x, y]) => [-x, y]), ...q.map(([x, y]) => [-x, -y]), ...r.map(([x, y]) => [x, -y])], loin = (p, o) => Math.hypot(p[0] - o[0], p[1] - o[1]) > 1e-5, net = tout.filter((p, i) => !i || loin(p, tout[i - 1]) && loin(p, tout[0])); return { pts: net, n };
 }
 // dessus et dessous de la boîte : les cornes plongent, et le dessus tombe un peu vers l'extérieur ; sous la lunette, la boîte reste droite
-export const faces = ({ haut, bas, chute: c }, gorge = 0) => ({ dessus: (x, y) => Math.hypot(x, y) < gorge ? haut : haut - c.k * Math.max(0, Math.abs(y) - c.de) ** 2 - c.pente * Math.max(0, Math.hypot(x, y) - 1.7), dessous: (x, y) => bas - c.sous * Math.max(0, Math.abs(y) - .9) ** 1.5 });
+// rond : le dessus tombe tout autour, comme s'il était tourné, et les cornes en sont la suite ; plat : ce que le dessous remonte au plus
+export const faces = ({ haut, bas, chute: c }, gorge = 0) => ({ dessus: (x, y) => Math.hypot(x, y) < gorge ? haut : haut - c.k * Math.max(0, (c.rond ? Math.hypot(x, y) : Math.abs(y)) - c.de) ** 2 - c.pente * Math.max(0, Math.hypot(x, y) - (c.rond ? c.de : 1.7)), dessous: (x, y) => bas - Math.min(c.plat ?? 9, c.sous * Math.max(0, Math.abs(y) - .9) ** 1.5) });
 // pose une géométrie plate sur une surface z(x, y), en gardant ses arêtes
 export function epouse(g, z) { const P = g.attributes.position, N = g.attributes.normal, e = .002; for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), a = (z(x + e, y) - z(x - e, y)) / (2 * e), b = (z(x, y + e) - z(x, y - e)) / (2 * e), k = N.getZ(i), n = V(N.getX(i) - a * k, N.getY(i) - b * k, k).normalize(); P.setZ(i, P.getZ(i) + z(x, y)); N.setXYZ(i, n.x, n.y, n.z); } return g; }
 // une bande tendue entre deux lignes, dans un quart de la boîte, puis répétée en miroir
@@ -41,17 +42,17 @@ export const vitre = f => () => cercle(f.lunette.verre.a);
 export function glace(f) { const { a, z, sommet: s } = f.lunette.verre, H = s - z, q = [[0, 1], [.26, .985], [.52, .93], [.74, .84], [.90, .70], [.965, .56], [.992, .36], [1, 0]].map(([r, k]) => [r * a, z + H * k]); return [[lathe(q, 128)], lathe([[a * .955, z + H * .60], [a * .985, z + H * .44], [a, z + H * .2], [a, z - .05], [a * .955, z - .05]], 128)]; }
 
 /* ---------- boîtier : dessus brossé, flancs polis en bombé ---------- */
-// la boîte nue, sans sa couronne ; libre : la carrure se voit aussi entre les cornes, la lunette ne la couvre pas ; brosse : la finition du dessus
-export function carcasse(K, f, m, metal, { libre = false, brosse = m.satineLong } = {}) {
+// la boîte nue, sans sa couronne ; libre : la carrure se voit aussi entre les cornes, la lunette ne la couvre pas ; brosse : la finition du dessus ; arete : des flancs droits et brossés, séparés du dessus par un filet poli de cette largeur
+export function carcasse(K, f, m, metal, { libre = false, brosse = m.satineLong, arete = 0 } = {}) {
   const B = f.boitier, F = f.forme.ronde, { pts, n } = contour(F), C = decale(pts), { dessus, dessous } = faces(B, libre ? 0 : F.gorge + .002), R = f.lunette.dehors - .05, puits = B.puits, z = (x, y, t) => lerp(dessous(x, y), dessus(x, y), t);
   // flancs : une arête vive en haut, un ventre poli, puis ils rentrent sous la boîte
   { const paroi = d => C(d).map((p, i) => { const [x, y] = pts[i]; return Math.abs(x) > F.corne + 1e-4 ? p : Math.abs(x) > F.corne - 1e-4 ? [Math.sign(x) * (F.corne - clamp(d, -.01, .004)), y] : [x, y]; }); // le ventre est au dehors ; entre les cornes, la paroi reste droite
-    const g = tour(paroi, [[-.010, 1], [0, .965], [.022, .84], [.038, .64], [.042, .46], [.034, .27], [.014, .10], [-.022, 0]], { lisse: 0 }), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, z(P.getX(i), P.getY(i), P.getZ(i))); g.computeVertexNormals(); K.add(metal, creased(g, .42)); }
+    for (const [mur, profil] of arete ? [[metal, [[-arete, 1], [0, .945]]], [m.flanc ?? m.satineTour, [[0, .945], [.004, .55], [0, .10]]], [metal, [[0, .10], [-.022, 0]]]] : [[metal, [[-.010, 1], [0, .965], [.022, .84], [.038, .64], [.042, .46], [.034, .27], [.014, .10], [-.022, 0]]]]) { const g = tour(paroi, profil, { lisse: 0 }), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setZ(i, z(P.getX(i), P.getY(i), P.getZ(i))); if (arete) for (let i = 0, u = g.attributes.uv; i < P.count; i++) u.setY(i, P.getZ(i)); /* le brossage file droit, même là où la corne s'amincit */ g.computeVertexNormals(); K.add(mur, creased(g, .42)); } }
   const bord = (d, r) => { const q = C(d), xc = F.corne - d, y = Math.sqrt(r * r - xc * xc), a = Math.atan2(y, xc) / DEG, u = q.slice(0, n); return [pas(u, 72), pas([...Array.from({ length: 40 }, (_, i) => pol(r, a * i / 39)), [xc, u.at(-1)[1]]], 72)]; };
-  K.add(brosse, bande(...bord(-.010, R), dessus)); if (libre) { const cx = F.corne - 1e-4, q = Array.from({ length: 41 }, (_, i) => cx * (1 - i / 40)); K.add(brosse, bande(q.map(x => [x, Math.sqrt(F.gorge ** 2 - x * x)]), q.map(x => [x, Math.sqrt(R * R - x * x)]), dessus)); }
+  K.add(brosse, bande(...bord(-(arete || .010), R), dessus)); if (libre) { const cx = F.corne - 1e-4, q = Array.from({ length: 41 }, (_, i) => cx * (1 - i / 40)); K.add(brosse, bande(q.map(x => [x, Math.sqrt(F.gorge ** 2 - x * x)]), q.map(x => [x, Math.sqrt(R * R - x * x)]), dessus)); }
   K.add(m.satineTour, bande(...bord(-.022, 1.62), dessous, true));
   // sous la lunette, le siège de la glace ; au centre, le logement du mouvement ; derrière, l'anneau où le fond se visse
-  K.add(m.satineDouce, tour(cercle, [[puits, .11], [1.60, .11], [1.60, B.haut - .004], [f.lunette.dehors - .03, B.haut - .004]])); K.add(m.satineDouce, tour(cercle, [[puits + .012, B.dessous], [puits, B.dessous + .012], [puits, .11]])); K.add(m.satineTour, tour(cercle, [[1.67, B.bas - .002], [1.60, B.bas - .02], [puits + .012, B.dessous]]));
+  const [rs, zs] = B.siege ?? [1.60, .11]; K.add(m.satineDouce, tour(cercle, [[puits, zs], [rs, zs], [rs, B.haut - .004], [f.lunette.dehors - .03, B.haut - .004]])); K.add(m.satineDouce, tour(cercle, [[puits + .012, B.dessous], [puits, B.dessous + .012], [puits, zs]])); K.add(m.satineTour, tour(cercle, [[1.67, B.bas - .002], [1.60, B.bas - .02], [puits + .012, B.dessous]]));
   // là où la lumière se prend sur les arêtes des cornes
   return { C, dessus, dessous, eclats: [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([s, t]) => [18, 46, 70].map(i => { const [x, y] = C(0)[i]; return repere(Z.clone().cross(V(x * s, y * t, 0)).normalize(), V(0, 0, -1), V(x * s, y * t, .5).normalize(), V(x * s, y * t, dessus(x, y))); })) };
 }
@@ -92,7 +93,7 @@ const VOILE = { // ombres douces : bord de lunette, index, cadre de la date, aig
       vec3 c=lueur*g; o=max(o,min(1.,g*n)); gl_FragColor=vec4(c/max(o,.001),o); }`,
 };
 // une barre facettée : dessus plat, deux pentes ; q : son contour à plat
-const barre = (K, dessus, flancs, q, z, h, b, M) => { const c = decale(q); K.add(flancs, tour(c, [[-b, z + h], [-.002, z + h * .30], [0, z + h * .22], [0, z]], { lisse: .15 }), M); K.add(dessus, plaque(c(-b), z + h), M); };
+export const barre = (K, dessus, flancs, q, z, h, b, M) => { const c = decale(q); K.add(flancs, tour(c, [[-b, z + h], [-.002, z + h * .30], [0, z + h * .22], [0, z]], { lisse: .15 }), M); K.add(dessus, plaque(c(-b), z + h), M); };
 // le disque des dates, vu par son guichet : un seul jour à la fois
 export function quantieme(w, h) {
   const t = document.createElement('canvas'); t.width = 192; t.height = 128; const x = t.getContext('2d'), carte = new THREE.CanvasTexture(t); carte.colorSpace = THREE.SRGBColorSpace; carte.anisotropy = 8; let jour = 0; const POLICE = '500 120px "Familjen Grotesk", sans-serif';

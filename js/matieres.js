@@ -109,6 +109,8 @@ export function palette() {
     satineLong: metal('#cfd0d5', .3, { ...A, map: sens.vertical(.11) }), satineRond: metal('#b4b4bb', .34, { ...A, map: sens.colimacon(1.3) }), satineTour: metal('#d4d5da', .27, { ...A, map: sens.droit(.09) }),
     satineLarge: metal('#cfd0d5', .28, { ...A, map: sens.droit(.13) }), satineVif: metal('#d8d9de', .19, { aniso: .6, map: sens.droit(.13) }),
     facette: metal('#f1f0ec', .24, { aniso: .6, map: sens.droit(.13), env: 2 }), soleil: metal('#1a2b70', .42, { ...A, map: sens.rayons(1.5), clear: 1 }), encre: metal('#e9ecf2', .5, { metalness: 0 }),
+    // les compteurs d'un chronographe : creusés de sillons ronds, si fins qu'on n'en voit que le reflet
+    compteur: metal('#0b1230', .34, { ...A, map: sens.colimacon(.5), clear: .3 }), filet: metal('#e3e5ea', .16, { env: 1.1 }), encreFine: metal('#e9ecf2', .5, { metalness: 0 }),
     // l'or d'une montre en deux métaux : il ne suit pas la vague du métal
     or: metal('#efbb58', .13, { env: 1.2 }), orSatine: metal('#e6b252', .28, { ...A, map: sens.droit(.09), env: 1.2 }), orMat: metal('#b98a3a', .34, { env: .8 }), orFacette: metal('#f6c766', .16, { env: 1.7 }),
     satineCercle: metal('#cfd0d5', .3, { ...A, map: sens.colimacon(2.3) }), satineMat: metal('#bcbcc3', .40), givre: metal('#85858d', .62, { env: .8 }), acierFin: metal('#e3e5ea', .14, { env: 1.15 }), satineFin: metal('#c6c9cf', .3, { ...A, map: sens.droit(.16) }),
@@ -142,6 +144,10 @@ export const LAQUES = {
 // les cadrans brossés en soleil ; est : le mot dans une phrase ; encre : ce qui est imprimé dessus ; eclat : la lumière qu'il jette sur les murs
 export const CADRANS = {
   bleu: { nom: 'Bleu', est: 'bleu nuit', col: '#1a2b70', rough: .42, clear: .20, env: 1.55, encre: '#eceef4', eclat: '#7ea2ff', pastille: ['#7f9bff', '#0b1238'] }, argent: { nom: 'Argent', est: 'argenté', col: '#e6e7ec', rough: .44, clear: .5, env: 1.7, encre: '#0b0b0e', eclat: '#eef3ff', pastille: ['#ffffff', '#84888f'] },
+  // les trois cadrans d'un chronographe ; piste : l'anneau des minutes ; compteur : le fond des petits cadrans ; filet : l'anneau qui les cerne ; gorge : le creux des aiguilles ; mat : ce que l'encre garde de reflet, une encre noire tournerait au gris
+  marine: { nom: 'Bleu', est: 'bleu marine', col: '#15316f', rough: .38, clear: 0, env: 1.7, encre: '#f0f2f7', eclat: '#7ea2ff', pastille: ['#6f97ff', '#081133'], piste: { col: '#122a62' }, compteur: { col: '#0a1a44', env: 1.35, encre: '#f0f2f7' }, gorge: { col: '#141416', rough: .34, env: .7 } },
+  ivoire: { nom: 'Blanc', est: 'blanc', col: '#dcd9cf', rough: .52, metal: .30, clear: 0, env: 1.25, encre: '#050506', mat: .12, eclat: '#f4f1ff', pastille: ['#ffffff', '#1d3aa8'], piste: { col: '#f2f2f3' }, compteur: { col: '#1c3fae', env: 1.7, encre: '#f4f6fb' }, filet: { col: '#2243a8', rough: .3 } },
+  glacier: { nom: 'Bleu glacier', est: 'bleu glacier', col: '#9bc3df', rough: .40, clear: 0, env: 1.5, encre: '#06080c', mat: .12, eclat: '#a9d4ff', pastille: ['#d6ecff', '#5b8db4'], piste: { col: '#b2d5ec' }, compteur: { col: '#b4cfe2', env: 1.7, encre: '#06080c', mat: .12 } },
   prune: { nom: 'Violet', est: 'violet', col: '#5a1b54', rough: .37, clear: .22, env: 2.05, encre: '#eceaf2', eclat: '#d79bff', pastille: ['#c77fd6', '#2c0a30'] }, ciel: { nom: 'Bleu clair', est: 'bleu clair', col: '#7fa6cf', rough: .40, clear: .3, env: 1.6, encre: '#f4f6fa', eclat: '#a9ccff', pastille: ['#cfe3fb', '#4d6f97'] },
 };
 

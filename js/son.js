@@ -122,6 +122,7 @@ export function son({ S, X, B, D, E, temps, cam, lieu, libre, calme = false }) {
     for (const c of camps) {
       const M = c.M, a = M.mouvement.arme.value, b = vu.arme.get(M); if (b !== undefined && a > b + 1e-6) { if (M.mouvement.geste) courant = Math.max(courant, clamp(a / .1)); else if (Math.floor(a * 70) !== Math.floor(b * 70)) joue('cliquet', { g: .30 * (duo ? .5 : 1), vite: .95 + .1 * a + Math.random() * .03, pan: duo ? c.cote * .5 : 0 }); } else if (b !== undefined && M.mouvement.geste && a > .01) courant = Math.max(courant, a * 2); vu.arme.set(M, a);
       const r = M.mouvement.tourne.rotor?.rotation.z; if (r !== undefined && ds > 0) { const w = vu.rot?.get(M); (vu.rot ??= new Map()).set(M, r); vu.masse = damp(vu.masse ?? 0, w === undefined ? 0 : clamp(Math.abs(r - w) / ds / 7), 9, ds); }
+      if (M.jeu) { const k = M.jeu.coups, b = (vu.coups ??= new Map()).get(M); if (b !== undefined && k !== b) joue('cran', { g: .34 * (duo ? .5 : 1), vite: 1.35, pan: duo ? c.cote * .5 : .12 }); vu.coups.set(M, k); } // un poussoir s'enfonce
       if (M.change && !vu.change) joue('vague', { g: .34 }); vu.change = M.change;
     }
     tient('rouage', rouage); tient('masse', .20 * masse * (vu.masse ?? 0) ** 1.3, .7 + .5 * (vu.masse ?? 0)); tient('courant', .055 * clamp(courant), 1);

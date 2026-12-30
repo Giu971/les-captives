@@ -50,7 +50,7 @@ function reflete(l) { env = l; }
 function installe(l) { lieu = l; nommeLivre(); document.body.dataset.lieu = l; $('cartels').inert = l !== 'salle'; $('aide').classList.remove('vu'); toile.style.cursor = ''; if (l === 'salle') { reflete('salle'); sc.fog.density = reglagePierres.brume.value = DENSITE; U.salle.value = 1; U.coupe.value.set(0, 0, 0, 99); S.air.enabled = true; img.fin.plonge.value = 0; } dire(); }
 
 /* ---------- la libération, et son retour ---------- */
-const nomme = () => libre >= 0 && B.compose(catalogue[libre].nom, X.cadre()); B.police?.then(nomme);
+const nomme = () => libre >= 0 && B.compose(catalogue[libre].geant ?? catalogue[libre].nom, X.cadre()); B.police?.then(nomme);
 function libere(i) {
   const c = S.cages[i]; if (lieu !== 'salle' || !c.fiche) return; S.termine(i); libre = i; S.vise = -1; geste.clear(); c.perte?.eteint(); Object.assign(flot, { a: 0, h: 0, ac: 0, hc: 0 });
   az = Math.atan2(cam.position.x - c.x, cam.position.z - c.z); X.prend(c.M, c.x, c.z, az); B.place(c.x, c.z, az, c.jour, c.lueur); B.tau = 0; B.sens = 1; nomme(); installe('passage'); voile.sens = calme ? 1 : 0;

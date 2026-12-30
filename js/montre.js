@@ -8,6 +8,7 @@ import * as ronde from './ronde.js';
 import * as bicolore from './bicolore.js';
 import * as joyau from './joyau.js';
 import * as semis from './semis.js';
+import * as chrono from './chrono.js';
 import { mouvement } from './mouvement.js';
 import { quartz } from './quartz.js';
 import { vague, ondule } from './vague.js';
@@ -149,7 +150,7 @@ function bracelet(f, m, metal) {
   return cotes.map((K, i) => { const G = new THREE.Group(), S = pavages[i]; G.add(K.build(), S.build(m)); G.userData.pierres = S.pierres.filter((_, j) => j % 3 === 0); return G; });
 }
 
-// six familles d'habillage : le polygone à gradins, la montre carrée à cornes (carree.js), la montre ronde (ronde.js), la ronde en deux métaux (bicolore.js), la montre joaillière (joyau.js) et le semis de pierres (semis.js)
+// sept familles d'habillage : le polygone à gradins, la montre carrée à cornes (carree.js), la montre ronde (ronde.js), la ronde en deux métaux (bicolore.js), la montre joaillière (joyau.js), le semis de pierres (semis.js) et le chronographe (chrono.js)
 const facettee = { lunette, boitier, fond, cadran, aiguilles, bracelet, vitre: f => polygone(f.forme.cotes, f.forme.coin, 4) };
 
 /* ---------- la montre entière ---------- */
@@ -167,9 +168,14 @@ const ECRIT = { plaquette: (id, t) => ({ teinte: id === 'noir' ? NET : t.lerp(NE
 function vestiaire(f) {
   const m = palette(), vers = { value: new THREE.Matrix4() }, W = { metal: vague(vers, 3.9, 1.9), pierres: vague(vers, 3.9, 2.1), aiguilles: vague(vers, 1.95, 1.1), cadran: vague(vers, 1.95, 1.3) }; m.vers = vers; m.vagues = W;
   const teinte = id => { const c = new THREE.Color(METAUX[id].col); return c.setRGB(Math.max(.05, c.r / CLAIR.r), Math.max(.05, c.g / CLAIR.g), Math.max(.05, c.b / CLAIR.b)); };
-  m.metal = ondule(m.orBlanc, W.metal, id => METAUX[id]); for (const k of ['satineDouce', 'satineSombre', 'sertissure', 'lit', 'satineFond', 'plaquette', 'creux', 'satineLong', 'satineRond', 'satineTour', 'satineLarge', 'satineVif', 'facette', 'satineCercle', 'satineMat', 'givre']) { const o = m[k], d = { col: `#${o.color.getHexString()}`, rough: o.roughness, metal: o.metalness, env: o.envMapIntensity }; ondule(o, W.metal, id => ({ ...d, teinte: teinte(id), ...ECRIT[k]?.(id, teinte(id)) })); }
+  if (f.forme.chrono) { m.flanc = m.satineTour.clone(); m.flanc.userData.sombre = .82; } // des flancs droits : la nuit, ils s'allumeraient tout entiers d'un seul coup
+  m.metal = ondule(m.orBlanc, W.metal, id => METAUX[id]); for (const k of [...(m.flanc ? ['flanc'] : []), 'satineDouce', 'satineSombre', 'sertissure', 'lit', 'satineFond', 'plaquette', 'creux', 'satineLong', 'satineRond', 'satineTour', 'satineLarge', 'satineVif', 'facette', 'satineCercle', 'satineMat', 'givre']) { const o = m[k], d = { col: `#${o.color.getHexString()}`, rough: o.roughness, metal: o.metalness, env: o.envMapIntensity }; ondule(o, W.metal, id => ({ ...d, teinte: teinte(id), ...ECRIT[k]?.(id, teinte(id)) })); }
   m.aiguille = ondule(m.laque.clone(), W.aiguilles, id => LAQUES[id]); m.aiguilleMate = ondule(m.satineVif.clone(), W.aiguilles, id => ({ ...LAQUES[id], rough: LAQUES[id].rough + .16, env: (LAQUES[id].env ?? 1) * (LAQUES[id].metal === 0 ? 1 : 1.7) }));
-  if (f.cadran.teinte) { ondule(m.soleil, W.cadran, id => CADRANS[id]); ondule(m.encre, W.cadran, id => ({ col: CADRANS[id].encre, rough: .5, metal: 0 })); }
+  if (f.cadran.compteurs) { // un chronographe : son cadran en a plusieurs
+    m.piste = m.soleil.clone(); ondule(m.piste, W.cadran, id => ({ ...CADRANS[id], ...CADRANS[id].piste })); ondule(m.compteur, W.cadran, id => ({ ...CADRANS[id], ...CADRANS[id].compteur, rough: .34, metal: 1 }));
+    ondule(m.filet, W.cadran, id => ({ col: '#e3e5ea', rough: .16, env: 1.1, ...CADRANS[id].filet })); m.gorge = m.satineLong.clone(); ondule(m.gorge, W.cadran, id => ({ col: '#8d9096', rough: .3, env: .9, ...CADRANS[id].gorge })); ondule(m.encreFine, W.cadran, id => { const c = CADRANS[id].compteur ?? CADRANS[id]; return { col: c.encre, rough: .5, metal: 0, env: c.mat ?? 1 }; });
+  }
+  if (f.cadran.teinte) { ondule(m.soleil, W.cadran, id => CADRANS[id]); ondule(m.encre, W.cadran, id => ({ col: CADRANS[id].encre, rough: .5, metal: 0, env: CADRANS[id].mat ?? 1 })); }
   m.lum = { ciel: { value: null }, force: { value: 1 }, fond: { value: 1 }, verre: { value: 1 }, eclats: { value: 1 } };
   const E = { gA: { value: new THREE.Vector4() }, gB: { value: new THREE.Vector4() }, sA: { value: 0 }, sB: { value: 0 } }, eA = new THREE.Color(), eB = new THREE.Color(); m.eclat = { value: new THREE.Color(1, 1, 1) };
   W.pierres.suit({ ecrit(id) { const [g, s] = teinteDe(id); E.gB.value.copy(g); E.sB.value = s; }, recule() { E.gA.value.copy(E.gB.value); E.sA.value = E.sB.value; } });
@@ -184,7 +190,7 @@ export const ORIGINE = f => ({ metal: f.metal, pierres: f.pierres ?? 'blanc', ai
 export const finis = g => { let q; do q = g.next(); while (!q.done); return q.value; };
 export const montre = f => finis(batir(f));
 export function* batir(f) {
-  const m = vestiaire(f), metal = m.metal, G = new THREE.Group(), L = f.lunette, A = f.forme.semis ? semis : f.forme.joyau ? joyau : f.forme.bicolore ? bicolore : f.forme.ronde ? ronde : f.forme.carrure ? carree : facettee; G.name = f.nom;
+  const m = vestiaire(f), metal = m.metal, G = new THREE.Group(), L = f.lunette, A = f.forme.chrono ? chrono : f.forme.semis ? semis : f.forme.joyau ? joyau : f.forme.bicolore ? bicolore : f.forme.ronde ? ronde : f.forme.carrure ? carree : facettee; G.name = f.nom;
   const [haut, bas] = A.bracelet(f, m, metal); yield; const mvt = yield* (f.mouvement.quartz ? quartz(m, f.mouvement) : mouvement(m, f.mouvement)); yield; const ai = A.aiguilles(f, m, metal), forme = A.vitre(f), v = L.verre; for (const p of Object.values(mvt.pieces)) p.scale.z = f.mouvement.epaisseur ?? 1;
   const boite = A.boitier(f, m, metal); yield; const dos = A.fond(f, m, metal); yield; if (A.prepare) yield* A.prepare(f); const face = A.cadran(f, m, metal); yield; const tour_ = A.lunette(f, m, metal); yield;
   const pieces = { braceletHaut: haut, braceletBas: bas, boitier: boite, fond: dos, ...mvt.pieces, cadran: face, heures: ai.H, minutes: ai.N, lunette: tour_, verre: new THREE.Group() };
@@ -194,6 +200,7 @@ export function* batir(f) {
   // hors de la montre, la glace a une tranche : sans elle on ne la verrait pas
   const V3 = verre({ force: 0, flou: 3, lum: m.lum, dose: m.lum.verre }), tr = new THREE.Mesh(tranche, V3); tr.renderOrder = 3; pieces.verre.add(tr); if (A.marque) pieces.verre.add(A.marque(f, m)); // une signature imprimée sous la glace part avec elle
   for (const [k, g] of Object.entries(pieces)) { g.name = k; if (g.userData.pierres) g.add(eclats(g.userData.pierres, { graine: k.length, dose: m.lum.eclats, couleur: m.eclat })); G.add(g); }
+  const W0 = m.vagues.cadran, vie = A.vie?.({ aiguilles: ai, boitier: boite, voile: pieces.cadran.userData.voile, couleur: () => W0.part < .5 ? W0.avant : W0.id, plan: 'pierres' }); // un chronographe court tout seul, et obéit au visiteur devant ses compteurs
   const U = pieces.cadran.userData.voile, date = pieces.cadran.userData.date, rang = Object.entries(ECLATE).filter(([k]) => pieces[k]), part = {}; let ouverte = 0, close = false; const toutes = Object.values(pieces), dedans = Object.values(mvt.pieces);
   // chaque pièce part à son tour ; etale : le retard de la dernière sur la première
   const ecarte = (e, etale, ech) => { rang.forEach(([k, z], i) => { const d = i / (rang.length - 1) * etale; part[k] = ease.io(clamp((e - d) / (1 - etale))); pieces[k].position.z = z * ech * part[k]; }); U.oa.value = 1 - Math.min(1, part.heures * 6); U.ol.value = 1 - .75 * Math.min(1, part.lunette * 5); V3.uniforms.force.value = .55 * Math.min(1, part.verre * 3); };
@@ -207,14 +214,14 @@ export function* batir(f) {
     rot.a -= roule * .9; rot.v = clamp(rot.v + vire * 7 + rot.elan, -14, 14); rot.elan = 0; const n = Math.max(1, Math.ceil(ds / .008)), h = ds / n; for (let i = 0; i < n; i++) { rot.v += -26 * g * Math.sin(rot.a - bas) * h; rot.v *= Math.exp(-.85 * h); rot.a += rot.v * h; } mvt.tourne.rotor.rotation.z = rot.a;
   }
   const peints = new Set(); G.traverse(o => { const q = o.material; if (q?.isMeshStandardMaterial && !peints.has(q)) { peints.add(q); q.userData.dose = q.envMapIntensity; } }); const phos = lume(), W = m.vagues, origine = ORIGINE(f); for (const k in W) W[k].pose(origine[k]); let ciel = null;
-  return { groupe: G, pieces, mouvement: mvt, fiche: f, regle, pousse(k) { rot.elan += k; }, lume: phos, lueur: m.lueur, gemme: m.eclat.value, origine,
+  return { groupe: G, pieces, mouvement: mvt, fiche: f, regle, pousse(k) { rot.elan += k; }, lume: phos, lueur: m.lueur, gemme: m.eclat.value, origine, jeu: vie?.jeu,
     get tenue() { return { metal: W.metal.voulu, pierres: W.pierres.voulu, aiguilles: W.aiguilles.voulu, cadran: W.cadran.voulu }; }, get change() { return Object.values(W).some(q => q.k < 1); },
     // un nouvel habit ; direct : sans la vague
     habille(quoi, id, direct = false) { if (direct) { W[quoi].pose(id); m.vire(); } else W[quoi].lance(id); },
     // sa lumière : le ciel que reflètent ses métaux et ses pierres, son dosage, le sens où il est tourné ; noir : de 0, plein jour, à 1, nuit noire
     eclaire({ env, ciel: c, force, fond }, k, tour, noir) {
       if (ciel !== env) { ciel = env; for (const q of peints) q.envMap = env; m.lum.ciel.value = c; }
-      for (const q of peints) { q.envMapIntensity = q.userData.dose * k; q.envMapRotation.y = tour; } m.lum.force.value = force * k; m.lum.fond.value = fond; m.lum.verre.value = k * (1 - .75 * noir); m.lum.eclats.value = k;
+      for (const q of peints) { q.envMapIntensity = q.userData.dose * k * (1 - (q.userData.sombre ?? 0) * noir); q.envMapRotation.y = tour; } m.lum.force.value = force * k; m.lum.fond.value = fond; m.lum.verre.value = k * (1 - .75 * noir); m.lum.eclats.value = k;
       const n = noir * noir * phos.charge; m.lume.emissiveIntensity = .03 + 1.25 * n; U.lueur?.value.copy(f.lume?.pierres ? m.eclat.value : m.lueur).multiplyScalar(n); if (f.lume?.pierres) U.lueur?.value.multiply(m.eclat.value); // des pierres qui rougeoient gardent leur propre couleur
       m.flocon.emissiveIntensity = .62 * n; m.rubis.emissiveIntensity = .8 - .55 * noir;
     },
@@ -234,6 +241,7 @@ export function* batir(f) {
       const clos = !f.boitier.glace && toutes.every(p => Math.abs(p.position.z) < 1e-4); if (clos) for (const p of dedans) p.visible = false; else if (close) for (const p of dedans) p.visible = true; close = clos;
       const M = (t.jour + regle.avance) / 3600 * TAU, H = M / 12; ai.mn.rotation.z = -M; ai.h.rotation.z = -H; U.am.value = M % TAU; U.ah.value = H % TAU; mvt.anime(t.scene - regle.retard, M, regle.plus);
       if (ai.s) { const n = f.mouvement.cadence ?? 8, b = t.jour * n, S = (Math.floor(b) + Math.min(1, (b % 1) * (n > 1 ? 3.5 : 9))) / (60 * n) * TAU; ai.s.rotation.z = -S; U.as.value = S % TAU; } // la trotteuse avance d'un petit pas par alternance
+      vie?.anime(t);
       if (date && Math.floor(t.jour / 60) !== minute) { minute = Math.floor(t.jour / 60); date(new Date().getDate()); }
       if (pieces.rotor) balance(t.ds);
       if (pieces.fond.userData.metal) for (const [ids, o] of pieces.fond.userData.metal) o.visible = ids.includes(W.metal.voulu); // une gravure qui nomme le métal ne reste que s'il est vrai

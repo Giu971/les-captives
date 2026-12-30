@@ -4,4 +4,5 @@ import seiko from './seiko.js';
 import westwood from './westwood.js';
 import aura from './aura.js';
 import graff from './graff.js';
-export default [santos, seiko, westwood, aura, graff];
+import tissot from './tissot.js';
+export default [santos, seiko, westwood, aura, graff, tissot];

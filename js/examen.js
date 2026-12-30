@@ -56,7 +56,8 @@ export function examen(scene, cam, { calme = false, hote, choisi } = {}) {
     // au cœur, le mouvement ralentit ; ailleurs il reprend sa vitesse
     const coeur = ici === 'echappement' || ici === 'balancier'; regle.ralenti = damp(regle.ralenti, coeur ? regle.choix : 1, 3, ds); r.retard += ds * (1 - regle.ralenti);
     // devant le cadran, les aiguilles courent ; en partant elles rejoignent l'heure vraie, par le plus court
-    if (ici === 'cadran' && v.pres(v.proche) > .5) r.avance += ds * (calme ? 120 : 900); else if (r.avance) { const c = JOUR * Math.round(r.avance / JOUR); r.avance = Math.abs(c - r.avance) < 1 ? 0 : damp(r.avance, c, 3.2, ds); }
+    if (ici === 'cadran' && v.pres(v.proche) > .5) r.avance += ds * (calme ? 120 : 900); else if (v.plans[v.proche].heure !== undefined && !v.saut && v.pres(v.proche) > .3) { const e = v.plans[v.proche].heure - temps.jour - r.avance; r.avance = damp(r.avance, r.avance + e - JOUR * Math.round(e / JOUR), 3.2, ds); } // ailleurs, un plan peut demander une heure précise : les aiguilles s'écartent de ce qu'on regarde
+    else if (r.avance) { const c = JOUR * Math.round(r.avance / JOUR); r.avance = Math.abs(c - r.avance) < 1 ? 0 : damp(r.avance, c, 3.2, ds); }
     // devant le rouage, les roues tournent quatorze fois plus vite ; elles s'arrêtent ensuite sur une dent
     if (ici === 'rouage') r.plus += ds * 1.2566 * 13 * v.pres(v.proche); else if (r.plus) { const cran = m.mouvement.cran ?? TAU / 20, c = cran * Math.ceil(r.plus / cran - 1e-6); r.plus = c - r.plus < 1e-4 ? 0 : damp(r.plus, c, 4, ds); }
     const a = m.mouvement.arme, geste = m.mouvement.geste; if (regle.arme) a.value = Math.min(geste ? 99 : 1, a.value + ds * .16); else if (geste && a.value) a.value = Math.max(0, damp(a.value, -.02, 3, ds)); // un ressort reste tendu, un courant retombe

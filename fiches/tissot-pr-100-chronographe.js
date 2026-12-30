@@ -1,0 +1,35 @@
+// Relevé sur la page française de Tissot pour cette référence, sur la fiche technique du calibre et sur la presse, le jour de la consultation. L'année de sortie de cette génération n'a été trouvée nulle part.
+export default {
+  id: 'tissot-pr-100-chronographe', marque: 'Tissot', modele: 'PR 100 Chronographe', court: 'PR 100', reference: 'T150.417.11.041.00', type: 'Chronographe de tous les jours', mecanisme: 'Quartz',
+  naissance: 1981, annee: null, captive: 'tissot', motif: [120, 6, 3, 4],
+  chiffres: [
+    ['Diamètre', '40 mm', [1, 4]],
+    ['Épaisseur', '11,26 mm', [1], 'Un revendeur écrit 11,2 mm ; un magazine, 11,3 mm pour une version sœur.', [4, 5]],
+    ['Entre les cornes', '20 mm', [1]],
+    ['Poids', '135 g', [1]],
+    ['Boîte et bracelet', 'Acier 316L', [1, 4]],
+    ['Glace', 'Saphir', [1, 4]],
+    ['Étanchéité', '10 bar, soit 100 m', [1, 4, 5]],
+    ['Mouvement', 'Quartz, calibre G10.212 d’ETA', [1, 3, 4]],
+    ['Compteurs', '30 minutes, dixièmes de seconde et petite seconde', [1, 3, 4]],
+    ['Prix', '395 €', [1], 'Relevé chez Tissot le jour de la consultation.'],
+    ['Pile', 'Renata 394', [3, 5], 'Elle tient 38 mois en théorie, avec un départ du chronographe par jour.', [3]],
+  ],
+  histoire: [
+    ['La famille PR 100 apparaît au début des années 1980 : on la voit à la foire de Bâle en 1981, avec un quartz très plat et 100 mètres d’étanchéité.', [2, 6]],
+    ['Le premier chronographe de la famille que nous ayons trouvé date de 1984 : il était mécanique et portait une phase de lune.', [7]],
+    ['Celui-ci est à quartz, et compte les dixièmes de seconde.', [1, 3]],
+  ],
+  fait: ['Son nom est un résumé : P pour précise, R pour robuste, et 100 pour les mètres d’étanchéité.', [2]],
+  voir: { captive: 'tissot', plan: 'pierres', mot: 'Lancez le chronographe, arrêtez-le, remettez-le à zéro : ses compteurs vous répondent.' },
+  officiel: 'https://www.tissotwatches.com/fr-fr/T1504171104100.html', consulte: '2026-12-30',
+  sources: [
+    ['Tissot, page de la T150.417.11.041.00', 'https://www.tissotwatches.com/fr-fr/T1504171104100.html'],
+    ['Tissot, la collection PR 100', 'https://www.tissotwatches.com/fr-fr/collection/main-collections/tissot-pr-100.html'],
+    ['ETA, fiche technique du calibre G10.212, décembre 2019', 'https://www.beco-technic.com/media/fd/99/1e/1619813434/eta_g10210_de_en_fr.pdf'],
+    ['WatchMaxx, page de la même référence', 'https://www.watchmaxx.com/tissot-watch-t150-417-11-041-00'],
+    ['Oracle of Time, essai de la version Tour de France, juin 2024', 'https://oracleoftime.com/tissot-pr-100-tour-de-france-watch-review/'],
+    ['Europa Star, 1981', 'https://europastar.com/swisstime/1004099086-tissot-pr-100.html'],
+    ['Europa Star, 1984', 'https://europastar.com/swisstime/1004102940-tissot-chronographe-pr-100.html'],
+  ],
+};

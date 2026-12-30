@@ -1,0 +1,31 @@
+export default {
+  id: 'rolex-submariner', marque: 'Rolex', modele: 'Submariner', reference: '124060', type: 'Montre de plongée', mecanisme: 'Automatique',
+  naissance: 1953, annee: [2020, [2, 3]], captive: null, motif: [84, 13, 0, 3],
+  chiffres: [
+    ['Calibre', '3230, automatique', [1, 2]],
+    ['Cadence', '28 800 alternances par heure', [2, 3]],
+    ['Réserve de marche', '70 heures environ', [1, 2]],
+    ['Boîtier', 'Acier', [1, 2]],
+    ['Lunette', 'Céramique noire', [1, 4]],
+    ['Diamètre', '41 mm', [1, 2]],
+    ['Épaisseur', '12,5 mm environ', [3, 4], 'Rolex ne la publie pas ; d’autres mesurent 12 mm.', [7]],
+    ['Étanchéité', '300 mètres', [1, 2]],
+  ],
+  histoire: [
+    ['La Submariner naît en 1953 : c’est la première montre-bracelet de plongée de Rolex.', [5, 6]],
+    ['Dès l’année suivante, elle est garantie jusqu’à 200 mètres.', [5, 6]],
+    ['La 124060 reste la plus simple de la famille : l’heure, et pas de date.', [2, 3]],
+  ],
+  fait: ['La profondeur garantie a triplé : 100 mètres en 1953, 300 aujourd’hui.', [1, 6]],
+  voir: { captive: 'santos', plan: 'echappement', mot: 'Le même rythme que la Santos : huit impulsions par seconde, une à chaque tic.' },
+  officiel: 'https://www.rolex.com/en-us/watches/submariner/m124060-0001', consulte: '2026-12-30',
+  sources: [
+    ['Rolex, page de la 124060', 'https://www.rolex.com/en-us/watches/submariner/m124060-0001'],
+    ['SJX Watches', 'https://watchesbysjx.com/2020/09/rolex-submariner-41-mm.html'],
+    ['Monochrome', 'https://monochrome-watches.com/rolex-submariner-124060-41mm-no-date-2020-review-price/'],
+    ['Bob’s Watches', 'https://www.bobswatches.com/rolex-blog/watch-review/rolex-submariner-124060-guide.html'],
+    ['Wikipédia (en), Rolex Submariner', 'https://en.wikipedia.org/wiki/Rolex_Submariner'],
+    ['Rolex, salle de presse', 'https://newsroom.rolex.com/watches/oyster-collection/submariner'],
+    ['Watchonista', 'https://www.watchonista.com/articles/depth/rolex-submariner-2020-whats-actually-changed'],
+  ],
+};

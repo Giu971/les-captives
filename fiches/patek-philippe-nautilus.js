@@ -1,0 +1,31 @@
+export default {
+  id: 'patek-philippe-nautilus', marque: 'Patek Philippe', modele: 'Nautilus', reference: '5811/1G-001', type: 'Sport chic', mecanisme: 'Automatique',
+  naissance: 1976, annee: [2022, [2, 4]], captive: null, motif: [72, 16, 10, -2],
+  chiffres: [
+    ['Calibre', '26-330 S C, automatique', [1, 2]],
+    ['Cadence', '28 800 alternances par heure', [1, 2]],
+    ['Réserve de marche', '35 à 45 heures', [1, 2]],
+    ['Boîtier', 'Or gris', [1, 2]],
+    ['Diamètre', '41 mm', [1, 2], 'Mesuré de 10 heures à 4 heures.', [1]],
+    ['Épaisseur', '8,2 mm', [1, 3], 'Monochrome donne 8,3 mm.', [2]],
+    ['Étanchéité', '30 mètres', [1, 3], 'Annoncée à 120 mètres à sa sortie ; en 2024, Patek Philippe a ramené toutes ses montres étanches à 30 mètres.', [2, 8]],
+  ],
+  histoire: [
+    ['La première Nautilus sort en 1976, en acier.', [6, 7]],
+    ['Gérald Genta, déjà auteur de la Royal Oak, tire sa forme du hublot d’un paquebot.', [5, 6]],
+    ['La 5811, en or gris, succède à la 5711 en 2022.', [2, 4]],
+  ],
+  fait: ['Genta raconte l’avoir esquissée en cinq minutes, au restaurant, pendant la foire de Bâle.', [5, 6]],
+  voir: { captive: 'santos', plan: 'balancier', mot: 'Son balancier bat à la même cadence que celui de la Santos. Ralentissez-le pour le voir respirer.' },
+  officiel: 'https://www.patek.com/fr/collection/nautilus/5811-1g-001', consulte: '2026-12-30',
+  sources: [
+    ['Patek Philippe, page de la 5811/1G', 'https://www.patek.com/fr/collection/nautilus/5811-1g-001'],
+    ['Monochrome, présentation de la 5811', 'https://monochrome-watches.com/introducing-patek-philippe-nautilus-5811-1g-replaces-the-5711-specs-price/'],
+    ['Wempe', 'https://www.wempe.com/en-us/watches/patek-philippe/nautilus/nautilus-men-s-5811-1g-5811-1g-001'],
+    ['Time+Tide', 'https://timeandtidewatches.com/the-new-5711-successor-the-5811-1g-nautilus-is-a-bit-of-a-let-down-but-it-is-our-fault-not-pateks/'],
+    ['Christie’s, guide de la Nautilus', 'https://www.christies.com.cn/en/stories/secrets-of-the-patek-philippe-nautilus-de93a0ab8b7c4fee9b56f76c992dee96'],
+    ['Monochrome, histoire de la 3700', 'https://monochrome-watches.com/history-patek-philippe-nautilus-part-1-nautilus-3700/'],
+    ['Sotheby’s', 'https://www.sothebys.com/en/articles/g-o-a-t-the-patek-philippe-nautilus'],
+    ['SJX Watches, étanchéité chez Patek Philippe', 'https://watchesbysjx.com/2024/12/patek-philippe-seal-2024-update.html'],
+  ],
+};

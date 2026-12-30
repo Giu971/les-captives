@@ -1,0 +1,31 @@
+export default {
+  id: 'audemars-piguet-royal-oak', marque: 'Audemars Piguet', modele: 'Royal Oak', reference: '16202ST', type: 'Sport chic, extra-plate', mecanisme: 'Automatique',
+  naissance: 1972, annee: [2022, [2, 3]], captive: null, motif: [108, 8, 6, 2],
+  chiffres: [
+    ['Calibre', '7121, automatique', [1, 3]],
+    ['Cadence', '28 800 alternances par heure', [1, 3]],
+    ['Réserve de marche', '52 heures', [1], 'Annoncée à 55 heures à sa sortie.', [3, 4]],
+    ['Boîtier', 'Acier', [1, 3]],
+    ['Diamètre', '39 mm', [1, 3]],
+    ['Épaisseur', '8,1 mm', [2, 3]],
+    ['Étanchéité', '50 mètres', [1, 3]],
+  ],
+  histoire: [
+    ['En avril 1970, Audemars Piguet demande au dessinateur Gérald Genta une montre en acier comme on n’en a jamais vu, pour le lendemain.', [5, 8]],
+    ['Il la dessine dans la nuit.', [5, 6]],
+    ['Elle est présentée à Bâle en 1972.', [5, 8]],
+  ],
+  fait: ['À sa sortie, cette montre en acier coûtait plus cher que des montres en or.', [7, 8]],
+  voir: { captive: 'santos', plan: 'rouage', mot: 'Son calibre tient dans 3,2 mm d’épaisseur. Passez entre les roues de la Santos pour voir tout ce qu’il faut y loger.' },
+  officiel: 'https://www.audemarspiguet.com/en/watch-collection/royal-oak/16202ST.OO.1240ST.02/', consulte: '2026-12-30',
+  sources: [
+    ['Audemars Piguet, page de la 16202ST', 'https://www.audemarspiguet.com/en/watch-collection/royal-oak/16202ST.OO.1240ST.02/'],
+    ['Audemars Piguet, présentation de la « Jumbo »', 'https://www.audemarspiguet.com/us/en/watch/royal-oak-jumbo'],
+    ['SJX Watches', 'https://watchesbysjx.com/2022/01/audemars-piguet-royal-oak-jumbo-16202.html'],
+    ['Time+Tide', 'https://timeandtidewatches.com/hands-on-the-audemars-piguet-royal-oak-jumbo-extra-thin-ref-16202/'],
+    ['AP Chronicles, Birth of an Icon', 'https://apchronicles.audemarspiguet.com/en/article/birth-of-an-icon'],
+    ['Sotheby’s, évolution de la Royal Oak', 'https://www.sothebys.com/en/articles/audemars-piguet-royal-oak-evolution-of-design-and-innovation'],
+    ['Time+Tide, le prix de 1972', 'https://timeandtidewatches.com/the-royal-oak-pricing-strategy-in-1972-was-absolutely-wild/'],
+    ['Sotheby’s, G.O.A.T.', 'https://www.sothebys.com/en/articles/g-o-a-t-the-audemars-piguet-royal-oak'],
+  ],
+};

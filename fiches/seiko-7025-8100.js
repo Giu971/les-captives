@@ -1,0 +1,36 @@
+// Seiko n'a pas de page pour cette montre : les chiffres viennent de sa fiche technique du calibre, de catalogues de collectionneurs et d'exemplaires en vente.
+export default {
+  id: 'seiko-7025-8100', marque: 'Seiko', modele: '7025-8100', court: 'Seiko', reference: '7025-8100, cadran bleu 810L', type: 'Montre du quotidien', mecanisme: 'Automatique',
+  naissance: null, vue: [1978, 'La plus ancienne date lue sur un fond : janvier 1978.', [3, 4]], annee: null, captive: 'seiko', motif: [120, 5, 6, 1],
+  chiffres: [
+    ['Boîtier', 'Acier, fond vissé', [3, 5]],
+    ['Diamètre', '37 mm sans la couronne', [3, 5]],
+    ['Épaisseur', '12 mm', [3, 5], 'Mesurée par des vendeurs.'],
+    ['Entre les cornes', '20 mm', [3, 5]],
+    ['Étanchéité', null, null, 'Le fond dit WATER RESISTANT, sans donner de profondeur.', [3]],
+    ['Calibre', '7025A, automatique, 17 rubis', [1, 2]],
+    ['Cadence', '21 600 alternances par heure', [1, 6]],
+    ['Réserve de marche', '43 heures', [7, 8], 'Donnée pour la famille du calibre, pas pour lui seul.'],
+    ['Cadrans', 'Bleu 810L, argenté 814L', [3, 9]],
+  ],
+  histoire: [
+    ['Elle n’a pas de nom : 7025 désigne son mécanisme, 8100 le dessin de sa boîte.', [4]],
+    ['L’éclair imprimé sous le compte des rubis est la marque de Daini, l’une des deux fabriques qui travaillaient pour Seiko.', [4, 6]],
+    ['Le numéro gravé au dos donne son âge : le premier chiffre est l’année, le deuxième le mois.', [4]],
+  ],
+  fait: ['Le levier qui remonte son ressort, le Magic Lever, est apparu chez Seiko en 1959.', [7, 10]],
+  voir: { captive: 'seiko', plan: 'cadran', mot: 'Un éclair d’à peine plus d’un millimètre, sous « 17 JEWELS ». Approchez-vous de son cadran.' },
+  officiel: ['La fiche technique du calibre, par Seiko', 'https://seikoserviceusa.com/uploads/datasheets/7025A.pdf'], consulte: '2026-12-30',
+  sources: [
+    ['Seiko, fiche technique du calibre 7025A', 'https://seikoserviceusa.com/uploads/datasheets/7025A.pdf'],
+    ['The Seiko Guy, 7025-8100', 'https://www.theseikoguy.com/watches/7025-8100'],
+    ['eBay, un exemplaire à cadran bleu', 'https://www.ebay.com/itm/317975596723'],
+    ['Plus9Time, lire un fond Seiko', 'https://www.plus9time.com/seiko-case-back-information'],
+    ['eBay, un autre exemplaire à cadran bleu', 'https://www.ebay.com/itm/168560462157'],
+    ['Mizeni, calibre 7025', 'https://mizeni.com/movements/seiko-7025'],
+    ['Watch-Wiki, la famille 7000', 'https://www.watch-wiki.net/doku.php?id=seiko_7000'],
+    ['Ranfft, calibre 7005A', 'https://ranfft.org/caliber/9648-Seiko-7005A'],
+    ['eBay, un exemplaire à cadran argenté', 'https://www.ebay.com/itm/178354262162'],
+    ['Seiko, son histoire', 'https://www.seikowatches.com/us-en/special/heritage/'],
+  ],
+};

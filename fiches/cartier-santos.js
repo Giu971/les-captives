@@ -1,0 +1,37 @@
+// La montre en 3D est une WSSA0018 entièrement sertie. Les chiffres sont ceux de Cartier pour la montre en acier ; le sertissage est décrit à part, avec ses propres sources.
+export default {
+  id: 'cartier-santos', marque: 'Cartier', modele: 'Santos', reference: 'WSSA0018, entièrement sertie', type: 'Montre joaillière', mecanisme: 'Automatique',
+  naissance: 1904, annee: null, captive: 'santos', motif: [96, 9, 8, 0],
+  chiffres: [
+    ['Sertissage', 'Environ 2 100 diamants ronds, 9 carats', [3], 'Une seule source, pour un seul exemplaire.'],
+    ['Boîtier', 'Acier, couronne à sept pans et spinelle bleu', [1, 5]],
+    ['Dimensions', '47,5 × 39,8 mm', [1, 2], 'La hauteur vient de Cartier seul.', [1]],
+    ['Épaisseur', '9,38 mm', [1, 2]],
+    ['Étanchéité', '100 mètres', [1, 2], 'Donnée pour la montre sans diamants.'],
+    ['Calibre', '1847 MC, automatique', [1, 2]],
+    ['Cadence', '28 800 alternances par heure', [6], 'Une seule source trouvée.'],
+    ['Réserve de marche', '40 heures', [6, 7], 'Des détaillants annoncent 42 heures.', [2, 3]],
+  ],
+  histoire: [
+    ['En 1904, Louis Cartier offre une montre de poignet à l’aviateur Alberto Santos-Dumont, que sa montre de poche gêne en vol.', [8, 9]],
+    ['Dans la version joaillière de Cartier, la HPI01687, les diamants couvrent le boîtier mais pas le cadran.', [10, 11]],
+    ['Sertie de partout, comme ici, nous ne l’avons pas trouvée chez Cartier : des joailliers posent les diamants après coup.', [3, 4]],
+  ],
+  fait: ['Sept ans séparent la montre de l’aviateur de sa mise en vente, en 1911.', [8, 12]],
+  voir: { captive: 'santos', plan: 'pierres', mot: 'Huit vis au milieu des diamants. Approchez-vous de sa lunette.' },
+  officiel: 'https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html', consulte: '2026-12-30',
+  sources: [
+    ['Cartier, page de la WSSA0018', 'https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0018.html'],
+    ['The 1916 Company, WSSA0018', 'https://www.the1916company.com/watches/cartier/santos/santos-wssa0018/'],
+    ['WatchMaestro, un exemplaire serti', 'https://watchmaestro.com/watches/product/0474339212024'],
+    ['Grailzee, un exemplaire serti, cadran compris', 'https://grailzee.com/products/cartier-iced-out-santos'],
+    ['Bob’s Watches, WSSA0018', 'https://www.bobswatches.com/cartier/cartier-santos-de-cartier-wssa0018-large-model.html'],
+    ['Caliber Corner, calibre 1847 MC', 'https://calibercorner.com/cartier-caliber-1847-mc'],
+    ['Cartier, Santos de Cartier WSSA0045', 'https://www.cartier.com/en-nz/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRWSSA0045'],
+    ['Wikipédia (en), Cartier Santos', 'https://en.wikipedia.org/wiki/Cartier_Santos'],
+    ['Bob’s Watches, histoire de la Santos', 'https://www.bobswatches.com/rolex-blog/cartier/cartier-santos-history.html'],
+    ['Cartier, page de la HPI01687', 'https://www.cartier.com/en-us/watches/collections/santos-de-cartier/santos-de-cartier-watch-CRHPI01687.html'],
+    ['Mio Jewelry, HPI01687', 'https://miojewelry.com/cartier-watches/santos/hpi01687/'],
+    ['Monochrome, histoire des montres de pilote', 'https://monochrome-watches.com/history-of-the-pilot-watch-part-i-cartier-santos-1904/'],
+  ],
+};

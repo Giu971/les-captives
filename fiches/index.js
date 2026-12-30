@@ -19,4 +19,5 @@ import royalOak from './audemars-piguet-royal-oak.js';
 import nautilus from './patek-philippe-nautilus.js';
 import seiko from './seiko-7025-8100.js';
 import westwood from './vivienne-westwood-camberwell.js';
-export default [santos, seiko, westwood, submariner, speedmaster, royalOak, nautilus];
+import aura from './piaget-aura.js';
+export default [santos, seiko, westwood, aura, submariner, speedmaster, royalOak, nautilus];

@@ -2,4 +2,5 @@
 import santos from './santos.js';
 import seiko from './seiko.js';
 import westwood from './westwood.js';
-export default [santos, seiko, westwood];
+import aura from './aura.js';
+export default [santos, seiko, westwood, aura];

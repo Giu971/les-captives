@@ -131,6 +131,7 @@ export const GEMMES = {
   rubis: { nom: 'Rubis', des: 'rubis', absorbe: [.05, 2.7, 1.95], gain: 2.0, surface: .078, eclat: '#ff5a78', pastille: ['#ff6d87', '#8e0325'] }, emeraude: { nom: 'Émeraude', des: 'émeraudes', absorbe: [3.1, .42, 1.12], gain: 1.75, surface: .06, eclat: '#4dffb0', pastille: ['#6dffc0', '#04603a'] },
   saphir: { nom: 'Saphir', des: 'saphirs', absorbe: [2.5, 1.2, .05], gain: 2.2, surface: .078, eclat: '#6a94ff', pastille: ['#86a8ff', '#0a1f8c'] },
 };
+GEMMES.grandRubis = { ...GEMMES.rubis, absorbe: [.05, 3.3, 1.75] }; // taillé grand, le même rubis tournerait à l'orange : celui-ci tire un peu plus sur le framboise
 export const LAQUES = {
   acier: { nom: 'Acier', col: '#e4e5ea', rough: .13, env: 1.1, pastille: ['#ffffff', '#7f838b'] },
   noires: { nom: 'Laque noire', col: '#020203', rough: .22, metal: 0, clear: .22, env: .3, pastille: ['#4a4a52', '#020203'] }, bleuies: { nom: 'Acier bleui', col: '#16298c', rough: .17, env: 1.45, pastille: ['#7d93ff', '#0d1a70'] },
@@ -159,6 +160,15 @@ export const tailles = {
       for (const [t, r, h] of [[46, 0, .02], [24, .07, .1], [-1, 0, .02]]) { const q = t < 0 ? 44 * RAD : t * RAD, s = Math.sin(q), c = Math.cos(q); P.push([x * s, y * s, t < 0 ? -c : c, s * (d - r) + c * h]); } });
     return P;
   },
+  // taille à gradins : des marches parallèles au contour, deux dessous et deux dessus. pts : un polygone convexe (sens direct) autour de l'origine ; un côté sur deux est un angle coupé, qui n'a qu'une marche
+  gradins(pts, { dessus = [[47, .13], [30, .25]], dessous = [[52, .42], [38, 1]] } = {}) {
+    const P = []; let H = .02; for (const [t, l] of dessus) H += l * Math.tan(t * RAD); P.push([0, 0, 1, H]);
+    pts.forEach((a, i) => {
+      const b = pts[(i + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[1] - a[1]) / l, y = (a[0] - b[0]) / l, d = x * a[0] + y * a[1], coin = i % 2 === 0;
+      for (const [marches, s] of [[coin ? [[40, 1]] : dessus, 1], [coin ? [[50, 1]] : dessous, -1]]) { let r = d, h = .02; for (const [t, w] of marches) { const S = Math.sin(t * RAD), C = Math.cos(t * RAD); P.push([x * S, y * S, s * C, S * r + C * h]); r -= w; h += w * S / C; } }
+    });
+    return P;
+  },
 };
 export function geoTaille(plans, serti = true) {
   const pos = [], nor = [];
@@ -178,14 +188,14 @@ export function geoTaille(plans, serti = true) {
 }
 // haut : la demi-hauteur de l'image, en pixels ; plus une pierre est petite à l'écran, plus son ciel est doux, sinon ses facettes clignotent
 export const reglagePierres = { rebonds: 4, haut: { value: 900 }, ciel: { value: null }, tourne: { value: 0 }, force: { value: 1 }, fond: { value: 1 }, brume: { value: 0 }, brumeCol: { value: new THREE.Color('#0c0407') } };
-// La couleur d'une pierre vient du chemin parcouru dedans : le reflet de surface reste blanc, le cœur se colore. lum : la lumière du lieu ; onde : la vague qui la fait changer (vague.js)
+// La couleur d'une pierre vient du chemin parcouru dedans : le reflet de surface reste blanc, le cœur se colore. lum : la lumière du lieu ; onde : la vague qui la fait changer (vague.js) ; braise : la lueur qu'elle rend la nuit ; monture : ce que renvoie le métal sous elle
 const IMMOBILE = { versMontre: { value: new THREE.Matrix4() }, onde: { value: new THREE.Vector4(0, 1, 99, 0) } };
 export const teinteDe = id => { const g = GEMMES[id]; return [new THREE.Vector4(...g.absorbe, g.gain), g.surface]; };
-export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lum = reglagePierres, onde = IMMOBILE, gemme = 'blanc', etats = null } = {}) {
+export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lum = reglagePierres, onde = IMMOBILE, gemme = 'blanc', etats = null, braise = null, side = THREE.FrontSide, rebonds = 9, monture = .15, eclat = 5 } = {}) {
   const c = new THREE.Color(teinte), [g, s] = teinteDe(gemme), E = etats ?? { gA: { value: g }, gB: { value: g }, sA: { value: s }, sB: { value: s } };
   return new THREE.ShaderMaterial({
-    defines: { NP: plans.length, NB: reglagePierres.rebonds, LIBRE: libre ? 1 : 0 },
-    uniforms: { plans: { value: plans.map(p => new THREE.Vector4(...p)) }, haut: reglagePierres.haut, ciel: lum.ciel, tourne: reglagePierres.tourne, forceG: lum.force, brume: reglagePierres.brume, brumeCol: reglagePierres.brumeCol, fond: lum.fond, teinte: { value: c }, force: { value: force }, ...E, ...onde },
+    side, defines: { NP: plans.length, NB: Math.min(rebonds, reglagePierres.rebonds), LIBRE: libre ? 1 : 0, MONTURE: monture.toFixed(3), ECLAT: eclat.toFixed(2), ...(braise ? { BRAISE: 1 } : null) },
+    uniforms: { plans: { value: plans.map(p => new THREE.Vector4(...p)) }, haut: reglagePierres.haut, ciel: lum.ciel, tourne: reglagePierres.tourne, forceG: lum.force, brume: reglagePierres.brume, brumeCol: reglagePierres.brumeCol, fond: lum.fond, teinte: { value: c }, force: { value: force }, ...E, ...onde, ...(braise ? { braise } : null) },
     vertexShader: `${VAGUE_PIERRE.uniforms} varying vec3 vP; varying vec3 vO; flat varying vec3 vN,rx,ry,rz; varying float vD; uniform float haut; flat varying float doux;
       void main(){
         mat4 m=modelMatrix;
@@ -198,24 +208,34 @@ export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lu
         vec3 d=cameraPosition-m[3].xyz; vO=vec3(dot(d,rx),dot(d,ry),dot(d,rz))/s;
         vec4 mv=viewMatrix*w; vD=-mv.z; gl_Position=projectionMatrix*mv; { vec4 c=viewMatrix*vec4(m[3].xyz,1.); doux=clamp(log2(20./max(1.,s.x*projectionMatrix[1][1]*haut/max(.01,-c.z))),0.,3.2); } ${VAGUE_PIERRE.sommet}
       }`,
-    fragmentShader: `uniform vec4 plans[NP]; uniform samplerCube ciel; uniform float tourne,forceG,force,brume,fond; uniform vec3 teinte,brumeCol; uniform vec4 gA,gB; uniform float sA,sB; flat varying float neuf,choc,grainP;
+    fragmentShader: `uniform vec4 plans[NP]; uniform samplerCube ciel; uniform float tourne,forceG,force,brume,fond; uniform vec3 teinte,brumeCol; uniform vec4 gA,gB;
+      #ifdef BRAISE
+      uniform vec3 braise;
+      #endif
+      uniform float sA,sB; flat varying float neuf,choc,grainP;
       varying vec3 vP; varying vec3 vO; flat varying vec3 vN,rx,ry,rz; varying float vD; flat varying float doux;
       vec3 monde(vec3 d){ vec3 w=d.x*rx+d.y*ry+d.z*rz; float c=cos(tourne),s=sin(tourne); return vec3(c*w.x+s*w.z,w.y,-s*w.x+c*w.z); }
       vec3 lum(vec3 d,float l){ return textureLod(ciel,monde(d),l+doux).rgb; }
       void main(){
         vec3 V=normalize(vP-vO), N=vN; if(dot(V,N)>0.) N=-N;
         float f0=mix(sA,sB,neuf), c=max(0.,-dot(V,N)); float F=f0+(1.-f0)*pow(1.-c,5.);
-        vec3 table=min(lum(reflect(V,N),1.),vec3(5.*min(1.,.25+fond)))*F, col=vec3(0.); // au-delà, les tables virent au confetti blanc ; la nuit, encore plus tôt
+        vec3 table=min(lum(reflect(V,N),1.),vec3(ECLAT*min(1.,.25+fond)))*F, col=vec3(0.); // au-delà, les tables virent au confetti blanc ; la nuit, encore plus tôt
          vec4 gemme=mix(gA,gB,neuf); vec3 abso=gemme.rgb*(.82+.36*grainP), att=vec3(1.-F); // deux pierres n'ont jamais tout à fait la même teinte
         vec3 rd=refract(V,N,1./2.42), p=vP-N*.001;
+        #ifdef BRAISE
+        float prof=0., part=1.;
+        #endif
         for(int b=0;b<NB;b++){
           float t=1e3; vec3 n=vec3(0.,0.,1.);
           for(int i=0;i<NP;i++){ float k=dot(plans[i].xyz,rd); if(k>1e-4){ float q=(plans[i].w-dot(plans[i].xyz,p))/k; if(q<t){t=q;n=plans[i].xyz;} } }
+          #ifdef BRAISE
+          prof+=part*clamp(t,0.,3.); part*=.62;
+          #endif
           p+=rd*max(t,0.); att*=exp(-abso*clamp(t,.18,4.)); float ci=dot(rd,n), k2=1.-2.42*2.42*(1.-ci*ci);
           if(k2>0.){
             float r=.172+.828*pow(1.-sqrt(k2),5.);
             #if LIBRE==0
-            if(n.z<0.) col+=att*(1.-r)*vec3(.15,.143,.157)*fond;
+            if(n.z<0.) col+=att*(1.-r)*vec3(1.,.953,1.047)*mix(min(.15,MONTURE),MONTURE,fond)*fond;
             else
             #endif
             { vec3 a=refract(rd,-n,2.36), g=refract(rd,-n,2.42), v=refract(rd,-n,2.49);
@@ -226,7 +246,11 @@ export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lu
           rd=reflect(rd,n); p-=n*.001;
         }
         col+=att*lum(rd,2.)*.35;
-        col=(col*gemme.a+table)*teinte*force*forceG; col=col*(1.+2.5*choc)+vec3(1.1,1.,.84)*choc*(.35+2.2*pow(max(0.,monde(N).y*.6+monde(N).z*.5),3.));
+        col=(col*gemme.a+table)*teinte*force*forceG;
+        #ifdef BRAISE
+        col+=braise*(.004+.030*prof*prof); // la nuit, la pierre rend de la lumière : plus le rayon y voyage, plus elle rougeoie
+        #endif
+        col=col*(1.+2.5*choc)+vec3(1.1,1.,.84)*choc*(.35+2.2*pow(max(0.,monde(N).y*.6+monde(N).z*.5),3.));
         col=mix(brumeCol,col,exp(-brume*brume*vD*vD));
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>

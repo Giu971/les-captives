@@ -6,6 +6,7 @@ import { Serti } from './serti.js';
 import * as carree from './carree.js';
 import * as ronde from './ronde.js';
 import * as bicolore from './bicolore.js';
+import * as joyau from './joyau.js';
 import { mouvement } from './mouvement.js';
 import { quartz } from './quartz.js';
 import { vague, ondule } from './vague.js';
@@ -147,7 +148,7 @@ function bracelet(f, m, metal) {
   return cotes.map((K, i) => { const G = new THREE.Group(), S = pavages[i]; G.add(K.build(), S.build(m)); G.userData.pierres = S.pierres.filter((_, j) => j % 3 === 0); return G; });
 }
 
-// quatre familles d'habillage : le polygone à gradins, la montre carrée à cornes (carree.js), la montre ronde (ronde.js) et la ronde en deux métaux (bicolore.js)
+// cinq familles d'habillage : le polygone à gradins, la montre carrée à cornes (carree.js), la montre ronde (ronde.js), la ronde en deux métaux (bicolore.js) et la montre joaillière (joyau.js)
 const facettee = { lunette, boitier, fond, cadran, aiguilles, bracelet, vitre: f => polygone(f.forme.cotes, f.forme.coin, 4) };
 
 /* ---------- la montre entière ---------- */
@@ -173,7 +174,7 @@ function vestiaire(f) {
   W.pierres.suit({ ecrit(id) { const [g, s] = teinteDe(id); E.gB.value.copy(g); E.sB.value = s; }, recule() { E.gA.value.copy(E.gB.value); E.sA.value = E.sB.value; } });
   // la lumière qu'elle jette autour d'elle vient de ses pierres ; sans pierres, de son cadran
   const [O, source] = f.cadran.teinte ? [W.cadran, CADRANS] : [W.pierres, GEMMES]; O.suit({ ecrit(id) { eB.set(source[id].eclat); if (O.k >= 1) m.eclat.value.copy(eB); }, recule() { eA.copy(eB); } }); m.vire = () => m.eclat.value.lerpColors(eA, eB, O.part);
-  m.gemme = plans => pierre(plans, { lum: m.lum, onde: W.pierres.uniforms, etats: E });
+  m.gemme = (plans, plus) => pierre(plans, { lum: m.lum, onde: W.pierres.uniforms, etats: E, ...plus });
   const l = new THREE.Color(f.lume?.couleur ?? '#9ff0c8'); m.lume.emissive.copy(l); m.flocon.emissive.copy(l); m.lueur = l; return m;
 }
 export const ORIGINE = f => ({ metal: f.metal, pierres: f.pierres ?? 'blanc', aiguilles: f.aiguilles.matiere, cadran: f.cadran.teinte ?? null });
@@ -182,7 +183,7 @@ export const ORIGINE = f => ({ metal: f.metal, pierres: f.pierres ?? 'blanc', ai
 export const finis = g => { let q; do q = g.next(); while (!q.done); return q.value; };
 export const montre = f => finis(batir(f));
 export function* batir(f) {
-  const m = vestiaire(f), metal = m.metal, G = new THREE.Group(), L = f.lunette, A = f.forme.bicolore ? bicolore : f.forme.ronde ? ronde : f.forme.carrure ? carree : facettee; G.name = f.nom;
+  const m = vestiaire(f), metal = m.metal, G = new THREE.Group(), L = f.lunette, A = f.forme.joyau ? joyau : f.forme.bicolore ? bicolore : f.forme.ronde ? ronde : f.forme.carrure ? carree : facettee; G.name = f.nom;
   const [haut, bas] = A.bracelet(f, m, metal); yield; const mvt = yield* (f.mouvement.quartz ? quartz(m) : mouvement(m, f.mouvement)); yield; const ai = A.aiguilles(f, m, metal), forme = A.vitre(f), v = L.verre; for (const p of Object.values(mvt.pieces)) p.scale.z = f.mouvement.epaisseur ?? 1;
   const boite = A.boitier(f, m, metal); yield; const dos = A.fond(f, m, metal); yield; if (A.prepare) yield* A.prepare(f); const face = A.cadran(f, m, metal); yield; const tour_ = A.lunette(f, m, metal); yield;
   const pieces = { braceletHaut: haut, braceletBas: bas, boitier: boite, fond: dos, ...mvt.pieces, cadran: face, heures: ai.H, minutes: ai.N, lunette: tour_, verre: new THREE.Group() };
@@ -190,7 +191,7 @@ export function* batir(f) {
   const [vue, tranche] = A.glace?.(f) ?? [[plaque(forme(v.a - .035), v.z + .022), tour(forme, [[v.a - .035, v.z + .022], [v.a, v.z]])], tour(forme, [[v.a - .06, v.z + .022], [v.a, v.z], [v.a, v.z - .05], [v.a - .06, v.z - .05]])];
   for (const g of vue) { const o = new THREE.Mesh(g, V1); o.renderOrder = 3; pieces.verre.add(o); }
   // hors de la montre, la glace a une tranche : sans elle on ne la verrait pas
-  const V3 = verre({ force: 0, flou: 3, lum: m.lum, dose: m.lum.verre }), tr = new THREE.Mesh(tranche, V3); tr.renderOrder = 3; pieces.verre.add(tr);
+  const V3 = verre({ force: 0, flou: 3, lum: m.lum, dose: m.lum.verre }), tr = new THREE.Mesh(tranche, V3); tr.renderOrder = 3; pieces.verre.add(tr); if (A.marque) pieces.verre.add(A.marque(f, m)); // une signature imprimée sous la glace part avec elle
   for (const [k, g] of Object.entries(pieces)) { g.name = k; if (g.userData.pierres) g.add(eclats(g.userData.pierres, { graine: k.length, dose: m.lum.eclats, couleur: m.eclat })); G.add(g); }
   const U = pieces.cadran.userData.voile, date = pieces.cadran.userData.date, rang = Object.entries(ECLATE).filter(([k]) => pieces[k]), part = {}; let ouverte = 0, close = false; const toutes = Object.values(pieces), dedans = Object.values(mvt.pieces);
   // chaque pièce part à son tour ; etale : le retard de la dernière sur la première
@@ -213,7 +214,8 @@ export function* batir(f) {
     eclaire({ env, ciel: c, force, fond }, k, tour, noir) {
       if (ciel !== env) { ciel = env; for (const q of peints) q.envMap = env; m.lum.ciel.value = c; }
       for (const q of peints) { q.envMapIntensity = q.userData.dose * k; q.envMapRotation.y = tour; } m.lum.force.value = force * k; m.lum.fond.value = fond; m.lum.verre.value = k * (1 - .75 * noir); m.lum.eclats.value = k;
-      const n = noir * noir * phos.charge; m.lume.emissiveIntensity = .03 + 1.25 * n; U.lueur?.value.copy(m.lueur).multiplyScalar(n); m.flocon.emissiveIntensity = .62 * n; m.rubis.emissiveIntensity = .8 - .55 * noir;
+      const n = noir * noir * phos.charge; m.lume.emissiveIntensity = .03 + 1.25 * n; U.lueur?.value.copy(f.lume?.pierres ? m.eclat.value : m.lueur).multiplyScalar(n); if (f.lume?.pierres) U.lueur?.value.multiply(m.eclat.value); // des pierres qui rougeoient gardent leur propre couleur
+      m.flocon.emissiveIntensity = .62 * n; m.rubis.emissiveIntensity = .8 - .55 * noir;
     },
     // la fiche peut renommer une pièce, un mouvement aussi : [nom, rayon, centre] ; null : on ne la nomme pas
     noms: NOMS.map(q => [q, f.noms?.[q[1]] ?? mvt.noms?.[q[1]]]).filter(([[, k], n]) => pieces[k] && n !== null).map(([[nom, k, c, r], n]) => [n?.[0] ?? nom, k, n?.[2] ?? c, n?.[1] ?? r]).map(([nom, k, [x, y, z], r]) => ({ nom, cle: k, piece: pieces[k], x, y, z, r, loin: Math.max(2.75, r + .5) })),

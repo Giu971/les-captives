@@ -11,7 +11,8 @@ const PILE = [.545, .560], QUARTZ = pol(.985, -58), PUCE = pol(.93, 222), INTER 
 const ROTOR = [INTER[0] + .2975 * Math.cos(100 * DEG), INTER[1] + .2975 * Math.sin(100 * DEG)];
 export const PLACES = { pile: PILE, quartz: QUARTZ, puce: PUCE, rotor: ROTOR, bobine: BOBINE, inter: INTER, tiers: TIERS };
 
-export function* quartz(m) {
+// signe : ce qui est gravé sur la pile, quand on le sait ; sinon, son seul pôle
+export function* quartz(m, { pile: signe = null } = {}) {
   const pieces = {}, tourne = {}, arme = { value: 0 }, piece = nom => pieces[nom] = Object.assign(new THREE.Group(), { name: nom });
   const axe = (p, nom, [x, y]) => { const a = new THREE.Group(); a.position.set(x, y, 0); p.add(a); tourne[nom] = a; return a; };
   const arbre = (k, z0, z1, r = .011) => k.add(m.acier, lathe([[0, z1], [r * .5, z1], [r, z1 - .014], [r, z0 + .014], [r * .5, z0], [0, z0]], 20));
@@ -70,8 +71,8 @@ export function* quartz(m) {
   { const p = piece('barillet'), k = new Kit(), [x, y] = PILE, M = mat(x, y, 0), r = .475;
     // face avant : le pôle moins, bordé de son joint ; face arrière : le pôle plus, gravé
     k.add(m.acierFin, lathe([[0, -.168], [.352, -.168], [.372, -.174], [.392, -.196], [.392, -.204]], 96), M); k.add(m.resine, lathe([[.388, -.200], [.420, -.198], [.436, -.204], [.436, -.212]], 96), M); k.add(m.acierFin, lathe([[.432, -.206], [.448, -.198], [.462, -.200], [r, -.216], [r, -.362], [r - .012, -.374], [r - .030, -.374]], 120), M); k.add(m.satineFin, lathe([[r - .030, -.374], [0, -.374]], 120), M);
-    const av = mat(x, y, -.1675), ar = mat(x, y, -.3738, 0, Math.PI, 0); ecrit(k, m.creux, filets('RENATA', .060, { gras: 14, large: .30 }), av.clone().multiply(mat(0, .055, 0)), .0012, 0); ecrit(k, m.creux, filets('371', .105, { gras: 15, large: .20 }), av.clone().multiply(mat(0, -.075, 0)), .0012, 0); k.add(m.creux, new THREE.BoxGeometry(.075, .014, .0024), av.clone().multiply(mat(0, -.235, 0)));
-    ecrit(k, m.creux, cintre(filets('RENATA', .058, { gras: 13, large: .40 }), .330, 90, true), ar, .0012, 0); ecrit(k, m.creux, filets('371', .120, { gras: 14, large: .23 }), ar.clone().multiply(mat(0, -.02, 0)), .0012, 0); for (const q of [0, 1]) k.add(m.creux, new THREE.BoxGeometry(.11, .018, .0024), ar.clone().multiply(mat(0, -.25, 0, 0, 0, q * Math.PI / 2)));
+    const av = mat(x, y, -.1675), ar = mat(x, y, -.3738, 0, Math.PI, 0); if (signe) { ecrit(k, m.creux, filets(signe[0], .060, { gras: 14, large: .30 }), av.clone().multiply(mat(0, .055, 0)), .0012, 0); ecrit(k, m.creux, filets(signe[1], .105, { gras: 15, large: .20 }), av.clone().multiply(mat(0, -.075, 0)), .0012, 0); } k.add(m.creux, new THREE.BoxGeometry(signe ? .075 : .17, signe ? .014 : .026, .0024), av.clone().multiply(mat(0, signe ? -.235 : 0, 0)));
+    if (signe) { ecrit(k, m.creux, cintre(filets(signe[0], .058, { gras: 13, large: .40 }), .330, 90, true), ar, .0012, 0); ecrit(k, m.creux, filets(signe[1], .120, { gras: 14, large: .23 }), ar.clone().multiply(mat(0, -.02, 0)), .0012, 0); } for (const q of [0, 1]) k.add(m.creux, new THREE.BoxGeometry(.11, .018, .0024), ar.clone().multiply(mat(0, -.25, 0, 0, 0, q * Math.PI / 2)));
     p.add(k.build()); }
   { const p = piece('couvercle'), k = new Kit(), [x, y] = PILE; // un ressort plat à deux lames, posé contre le pôle moins
     const lamelle = [...arcPts(0, 0, .30, -150, 60, 40), ...arcPts(0, 0, .235, 60, -150, 36)].map((q, i, t) => [q[0], q[1], [0, 40, 41, t.length - 1].includes(i) ? .03 : 0]); k.plate(m.satineFin, m.or, extrude(rounded(lamelle, 0), -.166, .011, .002, { smoothAngle: .4 }), mat(x, y, 0)); k.plate(m.satineFin, m.or, extrude(rounded([[.09, .20], [.13, .60], [.02, .62], [-.03, .24]], .02), -.166, .011, .002, { smoothAngle: .4 }), mat(x, y, 0)); p.add(k.build()); }

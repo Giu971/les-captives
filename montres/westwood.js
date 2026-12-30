@@ -42,7 +42,7 @@ export default {
     trace: [[2.130, -.215], [2.46, -.470], [2.76, -.880], [2.94, -1.46], [2.95, -2.12], [2.71, -2.80], [2.17, -3.38], [1.22, -3.80], [0, -3.93]],
   },
   // un pas par seconde
-  mouvement: { quartz: true, cadence: 1, epaisseur: .94 },
+  mouvement: { quartz: true, pile: ['RENATA', '371'], cadence: 1, epaisseur: .94 },
   son: { haut: 1, force: 1.15 }, // un seul pas par seconde, mais on l'entend
   noms: { lunette: ['Lunette dorée', 1.70], cadran: ['Cadran embossé', 1.45], boitier: ['Boîtier', 1.85], fond: ['Fond clipsé', 1.55], verre: ['Glace et loupe', 1.53] },
   // le plan qui montre les pierres ailleurs s'approche ici des clous et de l'orbe

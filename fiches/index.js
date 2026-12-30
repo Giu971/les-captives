@@ -5,6 +5,7 @@
 //   naissance : l'année où le modèle est apparu ; annee : celle de cette référence ; null s'affiche « non trouvé »
 //   vue       : seulement si naissance est null : [l'année lue sur un vrai exemplaire, la phrase qui le dit, ses sources] ; la plaque la grave, en précisant d'où elle vient
 //   grave     : seulement si ni naissance ni vue ne sont connues : ce que la plaque porte en grand à la place de l'année
+//   reference : null si aucune n'a été trouvée
 //   chiffres  : [ce que c'est, la valeur ou null, les numéros des sources, une réserve éventuelle, ses sources]
 //   histoire  : trois phrases au plus, chacune avec ses sources ; fait : une seule phrase
 //   voir      : la captive, l'étape du voyage (js/voyage.js), et ce qu'on y regarde
@@ -20,4 +21,5 @@ import nautilus from './patek-philippe-nautilus.js';
 import seiko from './seiko-7025-8100.js';
 import westwood from './vivienne-westwood-camberwell.js';
 import aura from './piaget-aura.js';
-export default [santos, seiko, westwood, aura, submariner, speedmaster, royalOak, nautilus];
+import graff from './graff-hallucination.js';
+export default [santos, seiko, westwood, aura, graff, submariner, speedmaster, royalOak, nautilus];

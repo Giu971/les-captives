@@ -122,7 +122,7 @@ export function palette() {
 /* ---------- l'atelier : ce dont on peut habiller une montre. Une fiche n'en cite que les noms ---------- */
 // pastille : ce qu'on montre dans le panneau ; de, la : le nom dans une phrase
 export const METAUX = {
-  acier: { nom: 'Acier', de: 'd’acier', col: '#e2e3e7', rough: .11, pastille: ['#ffffff', '#7f838b'] }, orBlanc: { nom: 'Or blanc', de: 'd’or blanc', col: '#e9e7ea', rough: .12, pastille: ['#ffffff', '#8d8b92'] }, orJaune: { nom: 'Or jaune', de: 'd’or jaune', col: '#f2bf57', rough: .12, pastille: ['#ffe7a3', '#b17d1f'] },
+  acier: { nom: 'Acier', de: 'd’acier', col: '#e2e3e7', rough: .11, pastille: ['#ffffff', '#7f838b'] }, orBlanc: { nom: 'Or blanc', de: 'd’or blanc', col: '#e9e7ea', rough: .12, pastille: ['#ffffff', '#8d8b92'] }, platine: { nom: 'Platine', de: 'de platine', col: '#e4e6ea', rough: .115, pastille: ['#ffffff', '#868a92'] }, orJaune: { nom: 'Or jaune', de: 'd’or jaune', col: '#f2bf57', rough: .12, pastille: ['#ffe7a3', '#b17d1f'] },
   orRose: { nom: 'Or rose', de: 'd’or rose', col: '#e79f7a', rough: .13, pastille: ['#ffd9c4', '#b0674a'] }, noir: { nom: 'Acier noirci', de: 'd’acier noirci', col: '#2c2c33', rough: .17, pastille: ['#8a8a96', '#0b0b0e'] },
 };
 // absorbe : ce que la pierre retient de rouge, de vert et de bleu sur une longueur ; gain : son cœur est plus sombre, on le pousse un peu ; surface : la part de lumière que renvoie sa table, forte pour un diamant, faible pour un rubis
@@ -131,6 +131,7 @@ export const GEMMES = {
   rubis: { nom: 'Rubis', des: 'rubis', absorbe: [.05, 2.7, 1.95], gain: 2.0, surface: .078, eclat: '#ff5a78', pastille: ['#ff6d87', '#8e0325'] }, emeraude: { nom: 'Émeraude', des: 'émeraudes', absorbe: [3.1, .42, 1.12], gain: 1.75, surface: .06, eclat: '#4dffb0', pastille: ['#6dffc0', '#04603a'] },
   saphir: { nom: 'Saphir', des: 'saphirs', absorbe: [2.5, 1.2, .05], gain: 2.2, surface: .078, eclat: '#6a94ff', pastille: ['#86a8ff', '#0a1f8c'] },
 };
+GEMMES.rose = { nom: 'Diamant rose', des: 'diamants roses', absorbe: [.015, .56, .24], gain: 1.30, surface: .080, eclat: '#ffd3e4', pastille: ['#ffb3d1', '#b23a6e'] };
 GEMMES.grandRubis = { ...GEMMES.rubis, absorbe: [.05, 3.3, 1.75] }; // taillé grand, le même rubis tournerait à l'orange : celui-ci tire un peu plus sur le framboise
 export const LAQUES = {
   acier: { nom: 'Acier', col: '#e4e5ea', rough: .13, env: 1.1, pastille: ['#ffffff', '#7f838b'] },
@@ -158,6 +159,13 @@ export const tailles = {
     const P = [[0, 0, 1, .34]];
     pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), x = (b[1] - a[1]) / l, y = (a[0] - b[0]) / l, d = x * a[0] + y * a[1];
       for (const [t, r, h] of [[46, 0, .02], [24, .07, .1], [-1, 0, .02]]) { const q = t < 0 ? 44 * RAD : t * RAD, s = Math.sin(q), c = Math.cos(q); P.push([x * s, y * s, t < 0 ? -c : c, s * (d - r) + c * h]); } });
+    return P;
+  },
+  // taille brillant pour n'importe quel contour convexe tenu dans un carré de demi-côté 1 : rond, coussin, poire, marquise, triangle. grandes, petites : les directions, en degrés, de ses facettes principales et de celles qui les séparent
+  // table : sa taille ; haut : la couronne ; fond : la culasse, qui se referme toujours en un point
+  brillante(contour, grandes, petites, { table = .56, haut = .31, fond = .86 } = {}) {
+    const P = [[0, 0, 1, haut + .02]], pan = (x, y, d, pente, s) => { const n = Math.hypot(1, pente); P.push([x * pente / n, y * pente / n, s / n, (d * pente + .02) / n]); };
+    for (const [liste, k, q] of [[grandes, 1, 1], [petites, 1.38, 1.07]]) for (const a of liste) { const x = Math.cos(a * RAD), y = Math.sin(a * RAD), d = Math.max(...contour.map(p => p[0] * x + p[1] * y)); pan(x, y, d, k * haut / ((1 - table) * d), 1); pan(x, y, d, q * fond / d, -1); }
     return P;
   },
   // taille à gradins : des marches parallèles au contour, deux dessous et deux dessus. pts : un polygone convexe (sens direct) autour de l'origine ; un côté sur deux est un angle coupé, qui n'a qu'une marche
@@ -188,16 +196,22 @@ export function geoTaille(plans, serti = true) {
 }
 // haut : la demi-hauteur de l'image, en pixels ; plus une pierre est petite à l'écran, plus son ciel est doux, sinon ses facettes clignotent
 export const reglagePierres = { rebonds: 4, haut: { value: 900 }, ciel: { value: null }, tourne: { value: 0 }, force: { value: 1 }, fond: { value: 1 }, brume: { value: 0 }, brumeCol: { value: new THREE.Color('#0c0407') } };
-// La couleur d'une pierre vient du chemin parcouru dedans : le reflet de surface reste blanc, le cœur se colore. lum : la lumière du lieu ; onde : la vague qui la fait changer (vague.js) ; braise : la lueur qu'elle rend la nuit ; monture : ce que renvoie le métal sous elle
+// La couleur d'une pierre vient du chemin parcouru dedans : le reflet de surface reste blanc, le cœur se colore. lum : la lumière du lieu ; onde : la vague qui la fait changer (vague.js) ; braise : la lueur qu'elle rend la nuit ; propre : chaque pierre apporte sa couleur (teintes, plus bas), et table, le reflet de sa surface ; monture : ce que renvoie le métal sous elle ; clarte : la lumière qui flotte dans sa masse, pour une pierre pâle qui ne doit pas noircir
 const IMMOBILE = { versMontre: { value: new THREE.Matrix4() }, onde: { value: new THREE.Vector4(0, 1, 99, 0) } };
 export const teinteDe = id => { const g = GEMMES[id]; return [new THREE.Vector4(...g.absorbe, g.gain), g.surface]; };
-export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lum = reglagePierres, onde = IMMOBILE, gemme = 'blanc', etats = null, braise = null, side = THREE.FrontSide, rebonds = 9, monture = .15, eclat = 5 } = {}) {
-  const c = new THREE.Color(teinte), [g, s] = teinteDe(gemme), E = etats ?? { gA: { value: g }, gB: { value: g }, sA: { value: s }, sB: { value: s } };
+export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lum = reglagePierres, onde = IMMOBILE, gemme = 'blanc', etats = null, braise = null, side = THREE.FrontSide, rebonds = 9, monture = .15, eclat = 5, propre = false, table = null, clarte = 0 } = {}) {
+  const c = new THREE.Color(teinte), [g, s] = teinteDe(gemme), E = etats ?? { gA: { value: g }, gB: { value: g }, sA: { value: table ?? s }, sB: { value: table ?? s } };
   return new THREE.ShaderMaterial({
-    side, defines: { NP: plans.length, NB: Math.min(rebonds, reglagePierres.rebonds), LIBRE: libre ? 1 : 0, MONTURE: monture.toFixed(3), ECLAT: eclat.toFixed(2), ...(braise ? { BRAISE: 1 } : null) },
+    side, defines: { NP: plans.length, NB: Math.min(rebonds, reglagePierres.rebonds), LIBRE: libre ? 1 : 0, MONTURE: monture.toFixed(3), ECLAT: eclat.toFixed(2), ...(braise ? { BRAISE: 1 } : null), ...(propre ? { PROPRE: 1 } : null), ...(clarte ? { CLARTE: clarte.toFixed(3) } : null) },
     uniforms: { plans: { value: plans.map(p => new THREE.Vector4(...p)) }, haut: reglagePierres.haut, ciel: lum.ciel, tourne: reglagePierres.tourne, forceG: lum.force, brume: reglagePierres.brume, brumeCol: reglagePierres.brumeCol, fond: lum.fond, teinte: { value: c }, force: { value: force }, ...E, ...onde, ...(braise ? { braise } : null) },
     vertexShader: `${VAGUE_PIERRE.uniforms} varying vec3 vP; varying vec3 vO; flat varying vec3 vN,rx,ry,rz; varying float vD; uniform float haut; flat varying float doux;
+      #ifdef PROPRE
+      attribute vec4 couleurs; flat varying vec4 vC;
+      #endif
       void main(){
+        #ifdef PROPRE
+        vC=couleurs;
+        #endif
         mat4 m=modelMatrix;
         #ifdef USE_INSTANCING
           m=modelMatrix*instanceMatrix;
@@ -212,6 +226,9 @@ export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lu
       #ifdef BRAISE
       uniform vec3 braise;
       #endif
+      #ifdef PROPRE
+      flat varying vec4 vC;
+      #endif
       uniform float sA,sB; flat varying float neuf,choc,grainP;
       varying vec3 vP; varying vec3 vO; flat varying vec3 vN,rx,ry,rz; varying float vD; flat varying float doux;
       vec3 monde(vec3 d){ vec3 w=d.x*rx+d.y*ry+d.z*rz; float c=cos(tourne),s=sin(tourne); return vec3(c*w.x+s*w.z,w.y,-s*w.x+c*w.z); }
@@ -220,7 +237,12 @@ export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lu
         vec3 V=normalize(vP-vO), N=vN; if(dot(V,N)>0.) N=-N;
         float f0=mix(sA,sB,neuf), c=max(0.,-dot(V,N)); float F=f0+(1.-f0)*pow(1.-c,5.);
         vec3 table=min(lum(reflect(V,N),1.),vec3(ECLAT*min(1.,.25+fond)))*F, col=vec3(0.); // au-delà, les tables virent au confetti blanc ; la nuit, encore plus tôt
-         vec4 gemme=mix(gA,gB,neuf); vec3 abso=gemme.rgb*(.82+.36*grainP), att=vec3(1.-F); // deux pierres n'ont jamais tout à fait la même teinte
+        #ifdef PROPRE
+        vec4 gemme=vC;
+        #else
+        vec4 gemme=mix(gA,gB,neuf);
+        #endif
+        vec3 abso=gemme.rgb*(.82+.36*grainP), att=vec3(1.-F); // deux pierres n'ont jamais tout à fait la même teinte
         vec3 rd=refract(V,N,1./2.42), p=vP-N*.001;
         #ifdef BRAISE
         float prof=0., part=1.;
@@ -246,9 +268,16 @@ export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lu
           rd=reflect(rd,n); p-=n*.001;
         }
         col+=att*lum(rd,2.)*.35;
+        #ifdef CLARTE
+        { vec3 m=monde(rd); col+=exp(-gemme.rgb*1.35)*CLARTE*fond*(.22+1.10*pow(.5+.5*m.y,2.)+.55*rd.z*rd.z); } // elle change d'une facette à l'autre, sinon la pierre tourne au bonbon
+        #endif
         col=(col*gemme.a+table)*teinte*force*forceG;
         #ifdef BRAISE
+        #ifdef PROPRE
+        col+=max(braise.r,max(braise.g,braise.b))*exp(-vC.rgb*1.9)*(.004+.026*prof*prof);
+        #else
         col+=braise*(.004+.030*prof*prof); // la nuit, la pierre rend de la lumière : plus le rayon y voyage, plus elle rougeoie
+        #endif
         #endif
         col=col*(1.+2.5*choc)+vec3(1.1,1.,.84)*choc*(.35+2.2*pow(max(0.,monde(N).y*.6+monde(N).z*.5),3.));
         col=mix(brumeCol,col,exp(-brume*brume*vD*vD));
@@ -258,6 +287,8 @@ export function pierre(plans, { teinte = '#ffffff', libre = false, force = 1, lu
       }`
   });
 }
+// une couleur par pierre : la même série peut aller du jaune au bleu. couleurs : ce que chacune retient de rouge, de vert, de bleu, et son gain
+export function teintes(im, couleurs) { im.geometry.setAttribute('couleurs', new THREE.InstancedBufferAttribute(Float32Array.from(couleurs.flat()), 4)); return im; }
 export function serties(plans, matrices, opts = {}) {
   const im = new THREE.InstancedMesh(opts.geo || geoTaille(plans, !opts.libre), opts.mat || pierre(plans, opts), matrices.length);
   matrices.forEach((m, i) => im.setMatrixAt(i, m)); im.frustumCulled = false; return im;

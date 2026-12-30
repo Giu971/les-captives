@@ -81,6 +81,6 @@ export function liberation(scene, { fin = false } = {}) {
     groupe: G, tau: 0, sens: 0, police, compose, nom,
     place(cx, cz, az, teinte, lume) { G.position.set(cx, 0, cz); G.rotation.y = az; couleur.value.copy(teinte); lueur.value.copy(lume); G.updateMatrixWorld(true); },
     // efface : le nom s'estompe quand la montre se démonte, pour laisser lire les pièces
-    joue(tau, efface = 0, noir = 0) { const T = tau - RUPTURE; t.value = T; nuit.value = noir; eclats.visible = T > 0 && T < 3.76; force.value = partition(tau).nom * (1 - .88 * efface); nom.visible = force.value > .002; G.visible = tau > 0; },
+    joue(tau, efface = 0, noir = 0) { const T = tau - RUPTURE; t.value = T; nuit.value = noir; eclats.visible = T > 0 && T < 3.76; force.value = partition(tau).nom * (1 - efface); nom.visible = force.value > .002; G.visible = tau > 0; },
   };
 }

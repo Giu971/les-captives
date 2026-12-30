@@ -1,0 +1,37 @@
+// Aucune page officielle n'a été trouvée : le site de Graff ne s'est pas ouvert à la lecture. Ce qui suit vient de la presse, lue le jour de la consultation. Graff n'a publié ni référence, ni dimensions, ni calibre que nous ayons pu lire.
+export default {
+  id: 'graff-hallucination', marque: 'Graff', modele: 'Hallucination', court: 'Hallucination', reference: null, type: 'Montre de haute joaillerie', mecanisme: 'Quartz',
+  naissance: 2014, annee: [2014, [1, 2]], captive: 'graff', motif: [96, 9, 7, 5],
+  chiffres: [
+    ['Diamants', 'Plus de 110 carats, presque tous de couleur', [1, 2, 3]],
+    ['Nombre de pierres', null, null, 'Nous en avons compté environ 150 sur une photo du bracelet à plat.', [1]],
+    ['Couleurs', 'Jaune vif, rose, bleu, vert, orange, brun', [2, 4, 5]],
+    ['Tailles', 'Cœur, poire, marquise, émeraude, radiant et ronde', [4, 5]],
+    ['Cadran', 'Pavé de diamants roses, cerclé de diamants roses', [3, 4]],
+    ['Bracelet', 'Platine', [4, 5, 6], 'La revue Europa Star parle d’or blanc.', [7]],
+    ['Mouvement', 'Quartz', [4, 5, 7]],
+    ['Calibre', null],
+    ['Dimensions', null],
+    ['Étanchéité', null],
+    ['Prix annoncé', '55 millions de dollars', [1, 2, 3]],
+  ],
+  histoire: [
+    ['En mars 2014, Graff expose pour la première fois au salon de Bâle, et y dévoile la montre qu’il dit être la plus chère jamais créée.', [2, 3]],
+    ['L’idée vient de Laurence Graff, le fondateur : montrer sa passion des diamants de couleur, avec des pierres tirées de sa propre collection.', [1, 2]],
+    ['Une équipe de trente personnes l’a réalisée ; il n’en existerait qu’une seule.', [5, 6, 8]],
+  ],
+  fait: ['Il a fallu environ deux ans rien que pour réunir les pierres.', [9, 6, 5]],
+  voir: { captive: 'graff', plan: 'pierres', mot: 'Aucune pierre ne ressemble à sa voisine. Approchez-vous.' },
+  officiel: ['L’article de JCK, le jour de sa présentation', 'https://www.jckonline.com/editorial-article/graff-unveils-55-million-hallucination-most-valuable-watch-ever-created/'], consulte: '2026-12-30',
+  sources: [
+    ['The Jewellery Editor, mars 2014', 'https://www.thejewelleryeditor.com/articles/the-55m-hallucination-watch-graff-diamonds-hits-unprecedented-heights-at-baselworld-2014'],
+    ['JCK, mars 2014', 'https://www.jckonline.com/editorial-article/graff-unveils-55-million-hallucination-most-valuable-watch-ever-created/'],
+    ['National Jeweler, 2014', 'https://nationaljeweler.com/articles/6437-graff-debuts-55m-diamond-watch-in-basel'],
+    ['aBlogtoWatch, juillet 2014', 'https://www.ablogtowatch.com/graff-diamonds-hallucination-55-million-dollar-quartz-watch/'],
+    ['TickingTales, décembre 2025', 'https://tickingtales.com/graff-diamonds-hallucination-55-million-quartz-watch/'],
+    ['BeckerTime, octobre 2025', 'https://beckertime.com/blog/the-top-5-diamond-watches-of-all-time-graff-diamonds-the-hallucination/'],
+    ['Europa Star, juin 2014', 'http://www.europastar.com/magazine/features/1004087325-the-kaleidoscopic-world-of-jewellery-watches.html'],
+    ['1stDibs, réponse d’un expert, 2024', 'https://1stdibs.com/answers/why-is-the-graff-diamonds-hallucination-watch-so-expensive'],
+    ['AzureAzure, mai 2014', 'https://www.azureazure.com/fashion/hallucination-graffs-dream/'],
+  ],
+};

@@ -22,13 +22,13 @@ export function page(f, { catalogue, index, ferme, voir }) {
   const cible = catalogue.find(c => c.id === f.voir.captive), sienne = catalogue.find(c => c.id === f.captive);
   return [outils({ index, ferme }), h('div', { className: 'corps' }, h('div', { className: 'fiche' },
     h('div', { className: 'recit' },
-      signature('p', { className: 'marque' }, f.marque), h('h2', { id: 'page-titre', tabIndex: -1, 'aria-label': nomDe(f) }, f.modele), h('p', { className: 'type' }, `${f.type}, référence ${f.reference}`),
+      signature('p', { className: 'marque' }, f.marque), h('h2', { id: 'page-titre', tabIndex: -1, 'aria-label': nomDe(f), style: `--n:${f.modele.length}` }, f.modele), h('p', { className: 'type' }, `${f.type}, ${f.reference ? `référence ${f.reference}` : 'référence non trouvée'}`),
       h('div', { className: 'histoire' }, f.histoire.map(([t, refs]) => [typo(t), '\u00a0', notes(refs), ' ']).flat()),
       h('p', { className: 'fait' }, typo(f.fait[0]), '\u00a0', notes(f.fait[1])),
       cible ? h('div', { className: 'voir' }, h('p', {}, typo(f.voir.mot)), h('button', { type: 'button', on: { click: e => voir(f.voir, e) } }, `Le voir dans ${cible.nom}`)) : null,
       sienne ? null : h('p', { className: 'attente' }, 'Aucune captive ne lui ressemble encore. Sa plaque attend à la cellule vide.')),
     h('div', { className: 'chiffres' },
-      h('dl', {}, ligne(f.naissance ? ['Le modèle', `Né en ${f.naissance}`] : ['Le modèle', null, null, ...(f.vue?.slice(1) ?? ['Aucune source lue ne donne son année.'])]), ligne(['Cette référence', f.annee ? `Sortie en ${f.annee[0]}` : null, f.annee?.[1]]), f.chiffres.flatMap(ligne)),
+      h('dl', {}, ligne(f.naissance ? ['Le modèle', `Né en ${f.naissance}`] : ['Le modèle', null, null, ...(f.vue?.slice(1) ?? ['Aucune source lue ne donne son année.'])]), ligne([f.reference ? 'Cette référence' : 'Cette montre', f.annee ? `Sortie en ${f.annee[0]}` : null, f.annee?.[1]]), f.chiffres.flatMap(ligne)),
       h('p', { className: 'officiel' }, lien(...(Array.isArray(f.officiel) ? f.officiel : [`La page officielle ${de(f.marque)}`, f.officiel]))),
       h('details', {}, h('summary', {}, `${f.sources.length} sources, consultées le ${jour(f.consulte)}`), h('ol', {}, f.sources.map(([n, u]) => h('li', {}, lien(n, u))))))))];
 }
@@ -39,7 +39,7 @@ const plat = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 const CLASSEMENTS = { marque: ['Marque', f => f.marque, (a, b) => a.marque.localeCompare(b.marque, 'fr')], annee: ['Année', dateDe, parAn], mecanisme: ['Mécanisme', f => f.mecanisme, (a, b) => a.mecanisme.localeCompare(b.mecanisme, 'fr') || parAn(a, b)] };
 export function index({ fiches, etat, ouvre, ferme }) {
   const liste = h('div', { className: 'liste' }), compte = h('p', { className: 'compte', role: 'status' });
-  const texte = f => plat([f.marque, f.modele, f.reference, anDe(f) ?? '', f.annee?.[0] ?? '', f.type, f.mecanisme, ...f.chiffres.map(c => c[1] ?? '')].join(' '));
+  const texte = f => plat([f.marque, f.modele, f.reference ?? '', anDe(f) ?? '', f.annee?.[0] ?? '', f.type, f.mecanisme, ...f.chiffres.map(c => c[1] ?? '')].join(' '));
   function remplit() {
     const mots = plat(etat.cherche).split(/\s+/).filter(Boolean), [, cle, tri] = CLASSEMENTS[etat.mode], vus = fiches.map((f, j) => [f, j]).filter(([f]) => mots.every(m => texte(f).includes(m))).sort((a, b) => tri(a[0], b[0])), groupes = new Map(); for (const v of vus) { const k = cle(v[0]); groupes.set(k, [...(groupes.get(k) ?? []), v]); }
     compte.textContent = vus.length > 1 ? `${vus.length} montres` : vus.length ? '1 montre' : '';

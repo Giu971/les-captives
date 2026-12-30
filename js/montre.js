@@ -7,6 +7,7 @@ import * as carree from './carree.js';
 import * as ronde from './ronde.js';
 import * as bicolore from './bicolore.js';
 import * as joyau from './joyau.js';
+import * as semis from './semis.js';
 import { mouvement } from './mouvement.js';
 import { quartz } from './quartz.js';
 import { vague, ondule } from './vague.js';
@@ -148,7 +149,7 @@ function bracelet(f, m, metal) {
   return cotes.map((K, i) => { const G = new THREE.Group(), S = pavages[i]; G.add(K.build(), S.build(m)); G.userData.pierres = S.pierres.filter((_, j) => j % 3 === 0); return G; });
 }
 
-// cinq familles d'habillage : le polygone à gradins, la montre carrée à cornes (carree.js), la montre ronde (ronde.js), la ronde en deux métaux (bicolore.js) et la montre joaillière (joyau.js)
+// six familles d'habillage : le polygone à gradins, la montre carrée à cornes (carree.js), la montre ronde (ronde.js), la ronde en deux métaux (bicolore.js), la montre joaillière (joyau.js) et le semis de pierres (semis.js)
 const facettee = { lunette, boitier, fond, cadran, aiguilles, bracelet, vitre: f => polygone(f.forme.cotes, f.forme.coin, 4) };
 
 /* ---------- la montre entière ---------- */
@@ -183,8 +184,8 @@ export const ORIGINE = f => ({ metal: f.metal, pierres: f.pierres ?? 'blanc', ai
 export const finis = g => { let q; do q = g.next(); while (!q.done); return q.value; };
 export const montre = f => finis(batir(f));
 export function* batir(f) {
-  const m = vestiaire(f), metal = m.metal, G = new THREE.Group(), L = f.lunette, A = f.forme.joyau ? joyau : f.forme.bicolore ? bicolore : f.forme.ronde ? ronde : f.forme.carrure ? carree : facettee; G.name = f.nom;
-  const [haut, bas] = A.bracelet(f, m, metal); yield; const mvt = yield* (f.mouvement.quartz ? quartz(m) : mouvement(m, f.mouvement)); yield; const ai = A.aiguilles(f, m, metal), forme = A.vitre(f), v = L.verre; for (const p of Object.values(mvt.pieces)) p.scale.z = f.mouvement.epaisseur ?? 1;
+  const m = vestiaire(f), metal = m.metal, G = new THREE.Group(), L = f.lunette, A = f.forme.semis ? semis : f.forme.joyau ? joyau : f.forme.bicolore ? bicolore : f.forme.ronde ? ronde : f.forme.carrure ? carree : facettee; G.name = f.nom;
+  const [haut, bas] = A.bracelet(f, m, metal); yield; const mvt = yield* (f.mouvement.quartz ? quartz(m, f.mouvement) : mouvement(m, f.mouvement)); yield; const ai = A.aiguilles(f, m, metal), forme = A.vitre(f), v = L.verre; for (const p of Object.values(mvt.pieces)) p.scale.z = f.mouvement.epaisseur ?? 1;
   const boite = A.boitier(f, m, metal); yield; const dos = A.fond(f, m, metal); yield; if (A.prepare) yield* A.prepare(f); const face = A.cadran(f, m, metal); yield; const tour_ = A.lunette(f, m, metal); yield;
   const pieces = { braceletHaut: haut, braceletBas: bas, boitier: boite, fond: dos, ...mvt.pieces, cadran: face, heures: ai.H, minutes: ai.N, lunette: tour_, verre: new THREE.Group() };
   const V1 = verre({ force: .24, flou: 4.5, lum: m.lum, dose: m.lum.verre }); V1.side = THREE.FrontSide;
